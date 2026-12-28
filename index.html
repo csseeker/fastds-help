@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAST-DS 2026 — Interactive Layman Explorer</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --navy: #0f2d59;
+      --navy-2: #16417c;
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-bd: #99f6e4;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-bd: #bfdbfe;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-bd: #ddd6fe;
+      --max-w: 1200px;
+      --gutter: 24px;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue); overflow-wrap: anywhere; }
+    button, .chip, .radio-card, .check-item { touch-action: manipulation; }
+    code { font-family: var(--mono); font-size: 0.9em; background: #eef2f7; padding: 1px 5px; border-radius: 4px; }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 20px 0 18px;
+      box-shadow: 0 2px 10px rgba(15, 45, 89, 0.18);
+    }
+    .header-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+    .header-top { display: block; }
+    .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .brand p { margin: 4px 0 0; font-size: 0.9rem; color: #dbeafe; }
+    .header-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .badges-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-deadline { background: #fef3c7; color: #92400e; }
+    .pill-deadline.urgent { background: #fee2e2; color: #991b1b; }
+    .pill-offline { background: rgba(255,255,255,0.16); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25); }
+    .pill-source { background: rgba(16, 185, 129, 0.2); color: #d1fae5; border: 1px solid rgba(167, 243, 208, 0.35); }
+    .pill-print {
+      background: rgba(255,255,255,0.92); color: var(--navy); border: 1px solid rgba(255,255,255,0.95);
+      cursor: pointer; font-family: inherit; transition: background 0.14s ease, transform 0.14s ease;
+    }
+    .pill-print:hover { background: #fff; transform: translateY(-1px); }
+
+    .global-search {
+      display: flex; align-items: center; background: rgba(255,255,255,0.96);
+      border-radius: 8px; padding: 0 10px; margin-left: auto; flex: 0 1 320px; min-width: 240px; height: 34px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .global-search input {
+      border: 0; outline: 0; background: transparent; width: 100%;
+      font-size: 0.88rem; color: var(--ink); font-family: inherit;
+    }
+    .search-count { font-size: 0.74rem; color: var(--ink-soft); white-space: nowrap; margin-left: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      border-radius: var(--radius-sm); padding: 8px 13px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.14s ease; font-family: inherit;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: #115e59; }
+    .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+    .btn-danger-ghost { background: transparent; border-color: transparent; color: var(--red); padding: 4px 8px; }
+    .btn-danger-ghost:hover { background: var(--red-bg); }
+
+    .disclaimer-bar {
+      background: #fffbeb; border-bottom: 1px solid var(--amber-bd); color: #78350f;
+      font-size: 0.82rem; padding: 9px 0;
+    }
+    .disclaimer-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+    .nav-wrap { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .nav-tabs {
+      max-width: var(--max-w); margin: 0 auto; display: flex; gap: 22px; overflow-x: auto;
+      padding: 0 var(--gutter); scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      background: none; border: 0; border-bottom: 3px solid transparent;
+      padding: 13px 0 11px; font-size: 0.88rem; font-weight: 600; color: var(--ink-muted);
+      cursor: pointer; white-space: nowrap; font-family: inherit; transition: color 0.14s, border-color 0.14s;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active { color: var(--navy); border-bottom-color: var(--teal); }
+
+    .container { max-width: var(--max-w); margin: 20px auto 48px; padding: 0 var(--gutter); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .app-footer {
+      margin-top: 24px; padding: 18px 20px; border: 1px solid var(--border);
+      background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+      font-size: 0.8rem; color: var(--ink-muted); line-height: 1.7;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--navy); }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; color: var(--ink); }
+    .card-lead { margin: 0 0 16px; color: var(--ink-muted); font-size: 0.9rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 940px) {
+      .grid-2, .grid-equal, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .verdict-box { position: static; }
+      .global-search { margin-left: 0; flex: 1 1 100%; max-width: 100%; height: 42px; }
+    }
+    @media (max-width: 640px) {
+      :root { --gutter: 16px; }
+      .global-search input, select, input[type="number"], input[type="date"], input[type="text"] { font-size: 16px; }
+      .app-header { padding: 14px 0 14px; }
+      .brand h1 { font-size: 1.2rem; }
+      .brand p { font-size: 0.84rem; }
+      .disclaimer-bar { padding: 8px 0; font-size: 0.78rem; }
+      .nav-tabs { gap: 16px; }
+      .tab-btn { padding: 11px 0 9px; font-size: 0.83rem; }
+      .container { margin: 14px auto 32px; }
+      .card, .app-footer { padding: 14px; }
+      .detail-drawer { padding: 14px; }
+      .verdict-box { padding: 15px; }
+      .kmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .rule-node { padding: 10px; }
+      .rule-title { font-size: 0.84rem; }
+      .rule-mini { font-size: 0.74rem; }
+      .chip { padding: 7px 11px; }
+      .pill-print { padding: 5px 11px; }
+    }
+
+    /* Form Controls */
+    .field-group { margin-bottom: 16px; }
+    .field-label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-bottom: 7px; }
+    .field-hint { display: block; font-size: 0.77rem; color: var(--ink-soft); margin-top: 3px; font-weight: 400; }
+    select, input[type="number"], input[type="date"], input[type="text"] {
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 8px 10px; font-size: 0.88rem; font-family: inherit; color: var(--ink);
+      background: #fff; width: 100%;
+    }
+    select:focus, input:focus { outline: 2px solid #93c5fd; border-color: var(--blue); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--ink-muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.81rem; font-weight: 500;
+      cursor: pointer; user-select: none; transition: all 0.12s;
+    }
+    .chip:hover { border-color: #64748b; color: var(--ink); }
+    .chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+    .chip input { display: none; }
+
+    .radio-stack { display: flex; flex-direction: column; gap: 7px; }
+    .radio-card {
+      display: flex; align-items: flex-start; gap: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; font-size: 0.85rem;
+    }
+    .radio-card.selected { border-color: var(--teal); background: var(--teal-bg); }
+    .radio-card input { margin-top: 3px; }
+    .radio-card strong { display: block; color: var(--ink); }
+    .radio-card span { display: block; color: var(--ink-muted); font-size: 0.79rem; }
+
+    /* Verdict Box */
+    .verdict-box { border-radius: var(--radius); padding: 20px; border: 2px solid var(--border); position: sticky; top: 68px; }
+    .verdict-green { background: var(--green-bg); border-color: var(--green-bd); }
+    .verdict-amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+    .verdict-red { background: var(--red-bg); border-color: var(--red-bd); }
+    .verdict-blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+    .verdict-kicker { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; opacity: 0.85; }
+    .verdict-title { margin: 4px 0 8px; font-size: 1.25rem; line-height: 1.25; }
+    .verdict-fee { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.01em;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .verdict-list { margin: 10px 0 0; padding-left: 18px; font-size: 0.85rem; }
+    .verdict-list li { margin-bottom: 6px; }
+    .warn-item {
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(15,23,42,0.1);
+      border-radius: var(--radius-sm); padding: 9px 11px; margin-top: 8px; font-size: 0.83rem;
+    }
+
+    /* Sub-tabs inside Calculators */
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .subtab-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink-muted); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .subtab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .calc-panel { display: none; }
+    .calc-panel.active { display: block; }
+
+    .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .preset-label { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .kpi-card {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .kpi-card.highlight { background: var(--teal-bg); border-color: var(--teal-bd); }
+    .kpi-card.warn { background: var(--red-bg); border-color: var(--red-bd); }
+    .kpi-label { font-size: 0.75rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-sub { font-size: 0.77rem; color: var(--ink-muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 0.83rem; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .table-wrap table { min-width: 520px; }
+
+    /* Progress Bar */
+    .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width 0.25s ease; }
+    .progress-fill.danger { background: var(--red); }
+    .progress-fill.amber { background: #d97706; }
+
+    /* Knowledge Map Cards */
+    .kmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .rule-node {
+      border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm);
+      padding: 14px; cursor: pointer; transition: all 0.14s; text-align: left; font-family: inherit;
+    }
+    .rule-node:hover { border-color: var(--teal); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .rule-node.active { border-color: var(--navy); background: var(--blue-bg); box-shadow: 0 0 0 2px rgba(29,78,216,0.18); }
+    .rule-num { font-size: 0.74rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+    .rule-title { font-size: 0.94rem; font-weight: 700; color: var(--navy); margin: 3px 0 4px; }
+    .rule-mini { font-size: 0.79rem; color: var(--ink-muted); }
+
+    .detail-drawer {
+      border: 1px solid var(--blue-bd); background: #f8fbff; border-radius: var(--radius); padding: 20px;
+    }
+    .detail-drawer h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--navy); }
+    .detail-section { margin-top: 14px; }
+    .detail-section h4 { margin: 0 0 5px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+    .detail-section p, .detail-section li { font-size: 0.88rem; margin: 4px 0; }
+    .formula-box {
+      background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: 0.84rem;
+      padding: 10px 14px; border-radius: var(--radius-sm); overflow-x: auto; margin: 8px 0;
+    }
+
+    /* Q&A Cards */
+    .qa-card {
+      border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm);
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .qa-card summary {
+      list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 12px; font-weight: 700; font-size: 0.92rem; color: var(--navy);
+    }
+    .qa-card summary::-webkit-details-marker { display: none; }
+    .qa-card summary::after { content: "+"; font-size: 1.2rem; color: var(--teal); line-height: 1; flex-shrink: 0; }
+    .qa-card[open] summary::after { content: "−"; }
+    .qa-card[open] summary { background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+    .qa-body { padding: 14px 16px; font-size: 0.88rem; color: var(--ink); }
+    .qa-trap {
+      margin-top: 10px; padding: 8px 11px; border-left: 3px solid #d97706;
+      background: var(--amber-bg); font-size: 0.82rem; color: #78350f; border-radius: 0 6px 6px 0;
+    }
+    .qa-meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.77rem; color: var(--ink-soft); }
+
+    /* Checklist */
+    .phase-block { margin-bottom: 18px; }
+    .phase-block h3 { font-size: 0.94rem; color: var(--navy); margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--border); }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+      border-radius: var(--radius-sm); cursor: pointer; transition: background 0.12s;
+    }
+    .check-item:hover { background: var(--surface-alt); }
+    .check-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+    .check-item.done .check-text { text-decoration: line-through; color: var(--ink-soft); }
+    .check-text strong { display: block; font-size: 0.88rem; }
+    .check-text span { display: block; font-size: 0.8rem; color: var(--ink-muted); }
+
+    .callout {
+      padding: 11px 14px; border-radius: var(--radius-sm); font-size: 0.84rem;
+      border: 1px solid var(--blue-bd); background: var(--blue-bg); color: #1e3a8a; margin-bottom: 14px;
+    }
+    .callout-teal { border-color: var(--teal-bd); background: var(--teal-bg); color: #134e4a; }
+    .callout-amber { border-color: var(--amber-bd); background: var(--amber-bg); color: #78350f; }
+
+    .empty-state { padding: 24px; text-align: center; color: var(--ink-soft); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+
+    #search-results-panel {
+      border: 2px solid var(--teal);
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(15, 45, 89, 0.12);
+    }
+    .search-panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .search-panel-title { font-size: 0.98rem; font-weight: 800; color: var(--navy); }
+    .search-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .search-rules-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .search-rule-chip {
+      display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      border: 1px solid var(--blue-bd); background: var(--blue-bg); color: var(--navy);
+      border-radius: var(--radius-sm); padding: 8px 12px; cursor: pointer; font-family: inherit;
+      text-align: left; transition: all 0.12s;
+    }
+    .search-rule-chip:hover { border-color: var(--navy); background: #dbeafe; }
+    .search-rule-chip small { font-size: 0.72rem; font-weight: 800; color: var(--teal); text-transform: uppercase; }
+    .search-rule-chip span { font-size: 0.84rem; font-weight: 700; }
+    .search-subhead {
+      font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--ink-soft); margin: 6px 0 8px;
+    }
+    mark.hl {
+      background: #fef08a; color: #0f172a; padding: 0 2px; border-radius: 3px; font-weight: 700;
+    }
+
+    @media print {
+      .nav-wrap, .header-tools, .preset-bar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .app-header { background: #fff !important; color: #000 !important; box-shadow: none; border-bottom: 2px solid #000; padding: 10px 0; }
+      .brand p, .pill { color: #000 !important; border-color: #999 !important; background: #fff !important; }
+      .tab-panel { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+      .calc-panel { display: block !important; }
+      .card { box-shadow: none; border-color: #cbd5e1; }
+      .qa-card details { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <h1>FAST-DS 2026 — Interactive Layman Explorer</h1>
+        <p>Plain-English guide, eligibility checker &amp; Rule 3/4/5/7 calculators for India's Foreign Assets Disclosure Scheme.</p>
+        <div class="header-badges">
+          <div class="badges-left">
+            <span id="deadline-badge" class="pill pill-deadline">Loading deadline…</span>
+            <span class="pill pill-offline">100% Offline &amp; Private</span>
+            <span class="pill pill-source">Grounded in G.S.R. 732(E) (14 Aug 2026)</span>
+            <button class="pill pill-print no-print" type="button" onclick="window.print()">Print / Save PDF</button>
+          </div>
+          <div class="global-search no-print" title="Search Q&A and Rules 1–9">
+            <input id="global-search-input" type="search" placeholder="Search rules, crypto, RSUs, dormant…">
+            <span id="search-count" class="search-count"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="disclaimer-bar">
+  <div class="disclaimer-inner">
+    <strong>Educational &amp; Reference Tool Only:</strong> Built from verbatim <em>FAST-DS Rules, 2026</em> (<a href="https://www.incometaxindia.gov.in/foreign-assets-of-small-taxpayers-disclosure-scheme-rules-2026" target="_blank" rel="noopener noreferrer">Notification No. G.S.R. 732(E), Rules 1–9</a>) plus clearly tagged CBDT FAQs &amp; statutory notes. Not legal, tax, or FEMA advice. All inputs stay solely in your browser memory (zero network calls, zero telemetry).
+  </div>
+</div>
+
+<nav class="nav-wrap no-print" aria-label="Explorer sections">
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="wizard" role="tab">1. Eligibility Wizard</button>
+    <button class="tab-btn" data-tab="calculators" role="tab">2. Statutory Calculators</button>
+    <button class="tab-btn" data-tab="kmap" role="tab">3. Rules 1–9 Knowledge Map</button>
+    <button class="tab-btn" data-tab="qa" role="tab">4. Layman Q&amp;A</button>
+    <button class="tab-btn" data-tab="checklist" role="tab">5. Pre-Filing Checklist</button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <section id="search-results-panel" class="card hidden no-print" aria-live="polite"></section>
+
+  <!-- TAB 1: ELIGIBILITY WIZARD -->
+  <section id="tab-wizard" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Do I Need FAST-DS 2026?</h2>
+        <p class="card-lead">Answer these quick questions (no real PAN, account numbers, or exact personal details needed) to get a tailored route, estimated fee, DIY risk tier, and specific watch-outs.</p>
+
+        <div class="field-group">
+          <span class="field-label">1. Hard Disqualifiers (Section 140)</span>
+          <div class="chip-group" id="wiz-bars">
+            <label class="chip"><input type="checkbox" value="pmla">PMLA proceeds-of-crime case active/initiated</label>
+            <label class="chip"><input type="checkbox" value="bma_done">BMA assessment ALREADY completed for that year</label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">2. Which years had missing Schedule FA / foreign income?</span>
+          <div class="radio-stack" id="wiz-years">
+            <label class="radio-card selected"><input type="radio" name="wiz-year" value="prior" checked><div><strong>Earlier ROR years (AY 2025-26 or older)</strong><span>Including intermittent reporting where quiet years were skipped</span></div></label>
+            <label class="radio-card"><input type="radio" name="wiz-year" value="ay2627_only"><div><strong>ONLY AY 2026-27 (FY 2025-26)</strong><span>All prior Resident &amp; Ordinarily Resident years were reported properly</span></div></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">3. What foreign assets do you hold (or previously closed/sold)?</span>
+          <div class="chip-group" id="wiz-assets">
+            <label class="chip selected"><input type="checkbox" value="bank" checked>Foreign Bank Account</label>
+            <label class="chip"><input type="checkbox" value="dormant">Dormant / Closed Bank Account</label>
+            <label class="chip selected"><input type="checkbox" value="rsu" checked>Listed RSUs / ESOPs</label>
+            <label class="chip"><input type="checkbox" value="mf">Foreign MF / Quoted Shares</label>
+            <label class="chip"><input type="checkbox" value="unquoted">Unquoted / Startup Shares</label>
+            <label class="chip"><input type="checkbox" value="property">Foreign Real Estate</label>
+            <label class="chip"><input type="checkbox" value="firm">Firm / AOP / LLP Interest</label>
+            <label class="chip"><input type="checkbox" value="crypto_foreign">Foreign Crypto Exchange (Binance/Coinbase)</label>
+            <label class="chip"><input type="checkbox" value="crypto_india">Indian Crypto Exchange (CoinDCX/ZebPay)</label>
+            <label class="chip"><input type="checkbox" value="crypto_self">Self-Custody / Hardware Wallet</label>
+            <label class="chip"><input type="checkbox" value="retire">401(k) / IRA / Pension</label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">4. How were these assets funded &amp; was foreign income taxed?</span>
+          <div class="radio-stack" id="wiz-source">
+            <label class="radio-card selected"><input type="radio" name="wiz-src" value="clean" checked><div><strong>Clean taxed / NRI source &amp; ALL foreign income taxed</strong><span>Form 16 RSU TDS, post-tax remittances, or NRI salary; dividends/interest already declared</span></div></label>
+            <label class="radio-card"><input type="radio" name="wiz-src" value="mixed"><div><strong>Minor untaxed interest / dividends / DRIP reinvestments</strong><span>Small foreign bank interest, omitted dividends, or auto-reinvested dividends (FAQ Q.70 taint risk)</span></div></label>
+            <label class="radio-card"><input type="radio" name="wiz-src" value="unexplained"><div><strong>Unexplained source / never offered to tax</strong><span>Undisclosed foreign income, crypto swaps/staking, or unexplained deposits</span></div></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">5. Aggregate Value Band (as on 31 March 2026 — include bank SUM OF DEPOSITS)</span>
+          <select id="wiz-band">
+            <option value="le20l">≤ ₹20 lakh (movable assets only — carefully check bank deposit sums!)</option>
+            <option value="20l_1cr" selected>₹20 lakh – ₹1 crore</option>
+            <option value="1cr_5cr">₹1 crore – ₹5 crore</option>
+            <option value="gt5cr">&gt; ₹5 crore</option>
+          </select>
+          <span class="field-hint">Tip: Use the Bank Deposit-Offset Calculator in Tab 2 first — closing balance of ₹0 can still have a high deposit sum under Rule 3(1)(e).</span>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">6. Extra Situations</span>
+          <div class="chip-group" id="wiz-extras">
+            <label class="chip"><input type="checkbox" value="notice">Pending IT / BMA notice</label>
+            <label class="chip"><input type="checkbox" value="fema">Possible FEMA / LRS concern</label>
+            <label class="chip"><input type="checkbox" value="joint">Joint bank account / co-owned</label>
+            <label class="chip"><input type="checkbox" value="itr_dsc">My ITR requires DSC</label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="wiz-verdict" class="verdict-box verdict-amber"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STATUTORY CALCULATORS -->
+  <section id="tab-calculators" class="tab-panel">
+    <div class="subtabs no-print">
+      <button class="subtab-btn active" data-calc="bank">Bank Deposit-Offset (Rule 3(1)(e))</button>
+      <button class="subtab-btn" data-calc="cliff">Cat A &amp; B Cliff &amp; Tax/Fee (Rules 4 &amp; 5)</button>
+      <button class="subtab-btn" data-calc="payment">Payment Window &amp; Interest (Rule 7)</button>
+    </div>
+
+    <!-- CALC A: BANK DEPOSIT OFFSET -->
+    <div id="calc-bank" class="calc-panel active card">
+      <h2>Foreign Bank Account Valuation Calculator — Rule 3(1)(e) &amp; Rule 3(3)</h2>
+      <p class="card-lead">Under <strong>Rule 3(1)(e)</strong>, a foreign bank account is valued at the <strong>sum of all deposits since opening</strong> (or since a prior BMA Ch. VI declaration), NOT closing balance. Subsequent deposits offset prior withdrawals sequentially.</p>
+
+      <div class="preset-bar">
+        <span class="preset-label">Official Presets:</span>
+        <button class="btn btn-sm" type="button" id="preset-bank-1">Rule 3(1)(e) Illus. 1 ($4,900)</button>
+        <button class="btn btn-sm" type="button" id="preset-bank-2">Rule 3(1)(e) Illus. 2 ($3,100)</button>
+        <button class="btn btn-sm" type="button" id="preset-bank-clear">Clear Rows</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="fx-mode">FX Mode (Rules 3(4) &amp; 3(5))</label>
+          <select id="fx-mode">
+            <option value="permitted">Permitted currency (Rule 3(4): direct RBI rate)</option>
+            <option value="non_permitted">Non-permitted currency (Rule 3(5): Local → USD → INR)</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:0;" id="fx-local-wrap" hidden>
+          <label class="field-label" for="fx-local-usd">Local → USD Rate (Central / Reg. Bank)</label>
+          <input id="fx-local-usd" type="number" step="0.0001" min="0" value="0.2723">
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="fx-inr">USD / Currency → INR (30 Mar 2026 RBI Rate)</label>
+          <input id="fx-inr" type="number" step="0.0001" min="0" value="94.6543">
+          <span class="field-hint">USD/INR ₹94.6543 per CBDT FAQ Q.55</span>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="bank-reinvest">Reinvested into New Declared Asset (Rule 3(3), FCY)</label>
+          <input id="bank-reinvest" type="number" step="1" min="0" value="0">
+        </div>
+      </div>
+
+      <div class="grid-4" id="bank-kpis" style="margin-bottom:14px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:155px;">Date</th>
+              <th style="width:140px;">Type</th>
+              <th style="width:150px;">Amount (FCY)</th>
+              <th class="num">Pool After Row</th>
+              <th class="num">Counted Deposit</th>
+              <th style="width:64px;"></th>
+            </tr>
+          </thead>
+          <tbody id="bank-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-teal btn-sm" type="button" id="add-bank-row">+ Add Transaction Row</button>
+      </div>
+      <div class="callout callout-amber" style="margin-top:14px; margin-bottom:0;">
+        <strong>Watch-out:</strong> A final withdrawal with no subsequent deposit (like the `$500` on 01-05-2024 in Official Illustration 1) does <strong>not</strong> reduce previously counted deposits. Also note: Rule 5(2)'s 20% valuation tolerance does <strong>not</strong> apply to bank accounts.
+      </div>
+    </div>
+
+    <!-- CALC B: CAT A & B CLIFF & FEE -->
+    <div id="calc-cliff" class="calc-panel card">
+      <h2>Category A &amp; B Cliff &amp; Tax/Fee Estimator — Rules 4 &amp; 5</h2>
+      <p class="card-lead">Category A (≤ ₹1 Cr: 30% tax + 100% penalty = 60%) and Category B (≤ ₹5 Cr: flat ₹1,00,000) have <strong>separate</strong> ceilings with strict cliffs. Values are in <strong>INR (₹)</strong> after Rule 3(3) reinvestment netting.</p>
+
+      <div class="preset-bar">
+        <span class="preset-label">Official Presets:</span>
+        <button class="btn btn-sm" type="button" id="preset-cliff-1">Rule 4 Illus. 1 (₹80L → ₹48L)</button>
+        <button class="btn btn-sm" type="button" id="preset-cliff-2">Rule 4 Illus. 2 (₹3 Cr → ₹1L)</button>
+        <button class="btn btn-sm" type="button" id="preset-cliff-3">Rule 4 Illus. 3 (₹6.5 Cr → Ineligible)</button>
+        <button class="btn btn-sm" type="button" id="preset-cliff-clear">Clear</button>
+      </div>
+
+      <div class="grid-equal" style="margin-bottom:16px;">
+        <div class="kpi-card" id="cat-a-summary"></div>
+        <div class="kpi-card" id="cat-b-summary"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:185px;">Category</th>
+              <th>Item Description</th>
+              <th style="width:155px;">Gross Value (₹)</th>
+              <th style="width:155px;">Reinvested (Rule 3(3), ₹)</th>
+              <th class="num">Net Value (₹)</th>
+              <th style="width:60px;"></th>
+            </tr>
+          </thead>
+          <tbody id="cliff-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" type="button" id="add-cat-a-asset">+ Add Cat A Asset</button>
+        <button class="btn btn-primary btn-sm" type="button" id="add-cat-a-inc">+ Add Cat A Income</button>
+        <button class="btn btn-teal btn-sm" type="button" id="add-cat-b-asset">+ Add Cat B Asset</button>
+      </div>
+    </div>
+
+    <!-- CALC C: RULE 7 PAYMENT & INTEREST -->
+    <div id="calc-payment" class="calc-panel card">
+      <h2>Payment Window &amp; Interest Calculator — Rule 7</h2>
+      <p class="card-lead">After Form 2 is issued, you get <strong>2 months from end of Form 2 month</strong> interest-free, then up to <strong>2 extra months</strong> at <strong>1% per month or part thereof</strong> (max 4 months total). Beyond 4 months, Scheme benefits are lost.</p>
+
+      <div class="preset-bar">
+        <span class="preset-label">Presets:</span>
+        <button class="btn btn-sm" type="button" id="preset-pay-illus">Official Illus. (22 Sep 2026, ₹48L)</button>
+        <button class="btn btn-sm" type="button" id="preset-pay-dec">Dec 2026 Filing (Form 2 on 31 Jan 2027, ₹1L)</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="pay-order-date">Form 2 Order Date</label>
+          <input id="pay-order-date" type="date" value="2026-09-22">
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="pay-amount">Form 2 Amount Payable (₹)</label>
+          <input id="pay-amount" type="number" min="0" step="1000" value="4800000">
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="pay-date">Planned Payment Date</label>
+          <input id="pay-date" type="date" value="2026-12-17">
+        </div>
+      </div>
+
+      <div id="pay-output" class="grid-4" style="margin-bottom:14px;"></div>
+      <div id="pay-timeline" class="table-wrap"></div>
+      <div class="callout" style="margin-top:14px; margin-bottom:0;">
+        <strong>Official PDF Note:</strong> Rule 7's official illustration correctly says the 4-month max for a 22 Sep 2026 order ends <strong>31 Jan 2027</strong>, though two example dates contain a printing typo reading <code>"2026"</code> instead of <code>"2027"</code> (for 23 Jan and 5 Feb). This calculator uses the mathematically correct <strong>2027</strong> dates.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RULES 1-9 KNOWLEDGE MAP -->
+  <section id="tab-kmap" class="tab-panel">
+    <div class="card">
+      <h2>Rules 1–9 Interactive Knowledge Map</h2>
+      <p class="card-lead">Click any Rule card to inspect its plain-English meaning, verbatim statutory formula/provisos, official illustrations, and source provenance (<a href="https://www.incometaxindia.gov.in/foreign-assets-of-small-taxpayers-disclosure-scheme-rules-2026" target="_blank" rel="noopener noreferrer">official Rules 1–9 page</a>).</p>
+      <div id="kmap-grid" class="kmap-grid"></div>
+      <div id="kmap-detail" class="detail-drawer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LAYMAN Q&A -->
+  <section id="tab-qa" class="tab-panel">
+    <div class="card">
+      <h2>Layman Q&amp;A Explorer</h2>
+      <p class="card-lead">Clear, direct answers to the most common questions on eligibility, dormant bank accounts, RSUs/ESOPs, valuation, crypto, filing, and FEMA.</p>
+      <div class="chip-group" id="qa-cats" style="margin-bottom:14px;"></div>
+      <div id="qa-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PRE-FILING CHECKLIST -->
+  <section id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0;">Pre-Filing Checklist (Before 31 December 2026)</h2>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn btn-sm" type="button" id="chk-reset">Reset All</button>
+          <button class="btn btn-primary btn-sm" type="button" onclick="window.print()">Print Checklist</button>
+        </div>
+      </div>
+      <p class="card-lead" style="margin-bottom:8px;">Track readiness locally in your browser. Remember: <strong>Schedule FA = Calendar Year (Jan 1 – Dec 31)</strong> whereas <strong>Schedule FSI / TR = Indian FY (Apr 1 – Mar 31)</strong>.</p>
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+        <span id="chk-label">0 of 0 completed</span>
+        <span id="chk-pct">0%</span>
+      </div>
+      <div class="progress-track"><div id="chk-bar" class="progress-fill" style="width:0%;"></div></div>
+      <div id="chk-container" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Authoritative Official Sources</div>
+    <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px;">
+      <li><a href="https://www.incometaxindia.gov.in/foreign-assets-of-small-taxpayers-disclosure-scheme-rules-2026" target="_blank" rel="noopener noreferrer"><strong>FAST-DS Rules, 2026 — Notification No. G.S.R. 732(E) (14 Aug 2026)</strong></a> — Official Rules 1–9 PDFs &amp; illustrations</li>
+      <li><a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer"><strong>Income Tax e-Filing Portal, FAQs &amp; User Manuals</strong></a> — Form 1, Challan ITNS 289, CBDT FAQs Q1–Q93</li>
+      <li><a href="https://www.incometaxindia.gov.in" target="_blank" rel="noopener noreferrer"><strong>Finance Act, 2026 &amp; CBDT Laws / Circulars / CARF Guidance Note</strong></a> — Ch. IV (ss. 130–144), BMA 2015, CARF (Jul 2026)</li>
+      <li><a href="https://www.rbi.org.in" target="_blank" rel="noopener noreferrer"><strong>RBI Reference FX Rates</strong></a> — Valuation-date reference rates under Rule 3(4)–(5)</li>
+      <li><a href="https://egazette.gov.in" target="_blank" rel="noopener noreferrer"><strong>Official Gazette of India</strong></a> — Authenticated Acts &amp; Notifications</li>
+    </ul>
+    <div style="margin-top:8px; color:var(--ink-soft);">
+      This page runs 100% client-side in your browser and makes zero background network calls or telemetry requests.
+    </div>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* -------------------------------------------------------------
+     PURE STATUTORY CALCULATION ENGINE (tested via Node)
+     ------------------------------------------------------------- */
+  function formatINR(num) {
+    if (num === null || num === undefined || isNaN(num)) return "—";
+    const neg = num < 0;
+    const rounded = Math.round(Math.abs(num));
+    const s = String(rounded);
+    let out = s;
+    if (s.length > 3) {
+      const last3 = s.slice(-3);
+      const rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+      out = rest + "," + last3;
+    }
+    return (neg ? "-₹" : "₹") + out;
+  }
+
+  function formatFCY(num) {
+    if (num === null || num === undefined || isNaN(num)) return "—";
+    return Number(num).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  function parseLocalDate(str) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function endOfMonthPlus(dateObj, addMonths) {
+    return new Date(dateObj.getFullYear(), dateObj.getMonth() + addMonths + 1, 0);
+  }
+
+  function fmtDate(d) {
+    if (!d) return "—";
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return String(d.getDate()).padStart(2, "0") + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function computeBankLedger(rows, reinvestmentAmount) {
+    const indexed = rows.map((r, i) => ({ ...r, _i: i }));
+    indexed.sort((a, b) => {
+      if (a.date && b.date && a.date !== b.date) return a.date.localeCompare(b.date);
+      return a._i - b._i;
+    });
+    let pool = 0;
+    let grossDeposits = 0;
+    let totalWithdrawals = 0;
+    let rawStatutoryValue = 0;
+    const detailed = indexed.map((r) => {
+      const amt = Math.max(0, Number(r.amount) || 0);
+      let counted = 0;
+      let offset = 0;
+      if (r.type === "withdrawal") {
+        pool += amt;
+        totalWithdrawals += amt;
+      } else {
+        grossDeposits += amt;
+        offset = Math.min(amt, pool);
+        pool -= offset;
+        counted = amt - offset;
+        rawStatutoryValue += counted;
+      }
+      return { ...r, amount: amt, offset, counted, poolAfter: pool };
+    });
+    const reinvest = Math.max(0, Number(reinvestmentAmount) || 0);
+    const netStatutoryValue = Math.max(0, rawStatutoryValue - reinvest);
+    const closingBalance = grossDeposits - totalWithdrawals;
+    return {
+      rows: detailed,
+      grossDeposits,
+      totalWithdrawals,
+      closingBalance,
+      rawStatutoryValue,
+      reinvestmentDeduction: reinvest,
+      netStatutoryValue,
+      endingPool: pool
+    };
+  }
+
+  function computeCategoryEstimator(items) {
+    let catAAssetTotal = 0;
+    let catAIncomeTotal = 0;
+    let catBTotal = 0;
+    const detailed = items.map((it) => {
+      const gross = Math.max(0, Number(it.gross) || 0);
+      const reinvest = Math.max(0, Number(it.reinvest) || 0);
+      const net = Math.max(0, gross - reinvest);
+      if (it.cat === "A_ASSET") catAAssetTotal += net;
+      else if (it.cat === "A_INCOME") catAIncomeTotal += net;
+      else catBTotal += net;
+      return { ...it, gross, reinvest, net };
+    });
+    const catAAgg = catAAssetTotal + catAIncomeTotal;
+    const catAEligible = catAAgg <= 10000000;
+    const catATax = catAAgg * 0.30;
+    const catAPenalty = catATax; // 100% of tax per Rule 4 Illus. 1
+    const catAPayable = catAEligible && catAAgg > 0 ? catATax + catAPenalty : 0;
+
+    const catBEligible = catBTotal <= 50000000;
+    const catBPayable = catBEligible && catBTotal > 0 ? 100000 : 0;
+
+    return {
+      rows: detailed,
+      catAAssetTotal,
+      catAIncomeTotal,
+      catAAgg,
+      catAEligible,
+      catATax,
+      catAPenalty,
+      catAPayable,
+      catBTotal,
+      catBEligible,
+      catBPayable
+    };
+  }
+
+  function computeRule7Payment(orderDateStr, amountInr, payDateStr) {
+    const orderDate = parseLocalDate(orderDateStr);
+    const payDate = parseLocalDate(payDateStr);
+    const amt = Math.max(0, Number(amountInr) || 0);
+    if (!orderDate || !payDate) return null;
+    const orderEom = endOfMonthPlus(orderDate, 0);
+    const freeEnd = endOfMonthPlus(orderDate, 2);
+    const mo3End = endOfMonthPlus(orderDate, 3);
+    const mo4End = endOfMonthPlus(orderDate, 4);
+
+    let status = "interest-free";
+    let delayMonths = 0;
+    let rate = 0;
+    if (payDate <= freeEnd) {
+      status = "interest-free"; delayMonths = 0; rate = 0;
+    } else if (payDate <= mo3End) {
+      status = "interest-1"; delayMonths = 1; rate = 0.01;
+    } else if (payDate <= mo4End) {
+      status = "interest-2"; delayMonths = 2; rate = 0.02;
+    } else {
+      status = "void"; delayMonths = null; rate = null;
+    }
+    const interest = rate !== null ? Math.round(amt * rate) : null;
+    const total = interest !== null ? Math.round(amt + interest) : null;
+    return { orderDate, orderEom, freeEnd, mo3End, mo4End, payDate, status, delayMonths, rate, amount: amt, interest, total };
+  }
+
+  /* -------------------------------------------------------------
+     STATIC DATA: RULES 1-9, Q&A, CHECKLIST
+     ------------------------------------------------------------- */
+  const RULES_DATA = [
+    {
+      id: "R1", num: "Rule 1", title: "Short Title & Commencement", mini: "Effective 16 August 2026",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "Finance Act, 2026 — Section 143",
+      plain: "Officially names the rules the Foreign Assets of Small Taxpayers – Disclosure Scheme Rules, 2026, and activates the scheme from 16 August 2026.",
+      highlights: [
+        "Rule 1(1): Short title notified via G.S.R. 732(E) dated 14-08-2026.",
+        "Rule 1(2): Came into force on the 16th day of August, 2026."
+      ],
+      formula: null,
+      illus: "No illustrations in Rule 1."
+    },
+    {
+      id: "R2", num: "Rule 2", title: "Key Definitions & Dates", mini: "Val. Date 31 Mar | Last Date 31 Dec",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "Ch. IV, Finance Act 2026; IT Act 1961 & 2025; BMA 2015",
+      plain: "Locks in the uniform valuation date (31 Mar 2026), filing deadline (31 Dec 2026), the authority running the scheme (Pr. DGIT / DGIT Systems), and cross-references the Income-tax Act, 2025.",
+      highlights: [
+        "Valuation date = 31st March, 2026 [Rule 2(1)(e)].",
+        "Last date = 31st December, 2026 [Rule 2(4)].",
+        "Income-tax authority = Pr. DGIT (Systems) or DGIT (Systems) [Rule 2(3)].",
+        "Indexed cost of acquisition = meaning under Section 48, IT Act 1961 [Rule 2(1)(b)].",
+        "Undefined terms borrow from FA 2026, IT Act 1961, IT Act 2025 (30 of 2025), and BMA 2015 [Rule 2(2)]."
+      ],
+      formula: null,
+      illus: "No illustrations in Rule 2."
+    },
+    {
+      id: "R3a", num: "Rule 3(1)(a)–(b)", title: "Bullion, Jewellery & Art", mini: "Optional foreign valuer; else indexed cost",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 131(1)(l) of Finance Act, 2026",
+      plain: "Values physical gold, jewellery, precious stones, paintings, sculptures, and archaeological collections at the higher of cost or open-market price. You do NOT have to hire a valuer — if you skip valuation, indexed cost is deemed FMV.",
+      highlights: [
+        "Higher of (i) cost of acquisition OR (ii) open-market value on 31 Mar 2026.",
+        "Assessee 'may obtain' a report from a valuer recognised by the foreign Government or its agencies.",
+        "Proviso: Indexed cost of acquisition (s. 48) is deemed FMV if valuation is not carried out."
+      ],
+      formula: "FMV = max(Cost, Foreign-Valuer OMV)  |  If no valuation → Indexed Cost of Acquisition",
+      illus: "Applies uniformly to Rule 3(1)(a) bullion/jewellery/precious stone and Rule 3(1)(b) artistic work."
+    },
+    {
+      id: "R3c", num: "Rule 3(1)(c) & Expl. 1", title: "Shares & Securities (Quoted vs Unquoted)", mini: "Strict >$1B exchange & 60-day/10% test",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 131(1)(l) + Explanation 1",
+      plain: "Quoted shares use market avg(low, high) vs cost (no indexed-cost fallback). Unquoted equity uses net-asset formula (or indexed cost). Thinly traded foreign listed stocks fail Explanation 1 and become 'unquoted'.",
+      highlights: [
+        "3(1)(c)(i) Quoted: higher of cost OR avg(low, high) on 31 Mar 2026 (or immediately preceding traded day). NO indexed-cost fallback.",
+        "3(1)(c)(ii) Unquoted equity: higher of cost OR net-asset formula; indexed cost fallback if not carried out.",
+        "3(1)(c)(iii) Other unquoted securities: higher of cost OR foreign-valuer OMV; indexed cost fallback.",
+        "Expl. 1: Exchange must be govt-supervised with > USD 1B annual traded share value in each of 3 prior CYs; share class must trade ≥ 60 business days AND ≥ 10% of avg outstanding shares in prior CY, regularly quoted by unrelated dealers."
+      ],
+      formula: "Unquoted Equity FMV = [(A + B − L) × PV] / PE\n(Fallback if not carried out → Indexed Cost of Acquisition)",
+      illus: "A = book assets (excl. a,b,c,d assets, net tax paid, deferred items); B = FMV of a,b,c,d assets; L = book liabilities (excl. equity capital, dividends, reserves/surplus other than dep., excess tax prov., unascertained & contingent liab.)."
+    },
+    {
+      id: "R3d", num: "Rule 3(1)(d), (f), (g)", title: "Property, Firm/LLP & Any Other Asset", mini: "Covers real estate, partnerships & crypto*",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 131(1)(l) of Finance Act, 2026",
+      plain: "Immovable property and 'any other asset' (where practitioners classify foreign custodial crypto) allow optional valuation with indexed cost fallback. Firm/AOP/LLP uses net-asset allocation.",
+      highlights: [
+        "3(1)(d) Immovable property: higher of cost OR OMV from valuer recognised by Govt/agency of country where property sits (else indexed cost).",
+        "3(1)(f) Firm / AOP / LLP interest: Net asset = (A + B − L); capital portion by capital-contribution ratio; residue by dissolution agreement (or profit-sharing ratio if absent).",
+        "3(1)(g) Any other asset: higher of cost/amount invested OR arm's-length OMV on 31 Mar 2026 (else indexed cost)."
+      ],
+      formula: "Firm/AOP/LLP Net Asset = A + B − L (allocated: capital ratio + dissolution/profit ratio)",
+      illus: "*Note: Crypto/VDAs are NOT explicitly named in G.S.R. 732(E); mapping foreign custodial crypto to 3(1)(g) is a practitioner working view."
+    },
+    {
+      id: "R3e", num: "Rule 3(1)(e)", title: "Foreign Bank Accounts", mini: "Sum of deposits less withdrawal-offset pool",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 131(1)(l) + Illustrations 1 & 2",
+      plain: "NEVER use closing balance! Add every deposit from account opening (or after a prior BMA Ch. VI declaration). Later deposits only offset earlier withdrawals from the same account sequentially.",
+      highlights: [
+        "3(1)(e)(i): Sum of all deposits from date of opening till 31 Mar 2026.",
+        "3(1)(e)(ii): If declared & charged under BMA Ch. VI, sum of deposits since that declaration.",
+        "Proviso: Deposits from proceeds of any withdrawal from the SAME account are excluded (sequential offset pool)."
+      ],
+      formula: "If Deposit D arrives with open withdrawal pool P:\n  offset = min(D, P);  P = P − offset;  counted = D − offset",
+      illus: "Illus. 1: Gross deposits $6,000, withdrawals $1,600, closing $4,400 → statutory value = $4,900. Illus. 2 (post-BMA Ch. VI): $3,100."
+    },
+    {
+      id: "R32", num: "Rule 3(2)–(5)", title: "Transfers, Reinvestment & FX", mini: "Sold assets, netting & 2-step FX rule",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "Sub-rules (2), (3), (4) & (5)",
+      plain: "Covers assets sold before 31 Mar 2026, prevents double-counting when money moves from one asset/income to another, and prescribes exact currency conversion (including a 2-step rule for exotic currencies).",
+      highlights: [
+        "3(2) Prior transfer (non-bank): higher of cost OR sale price (if gifted / inadequate consideration → higher of cost OR FMV on transfer date).",
+        "3(3) Reinvestment netting: subtract reinvested amount from old asset / bank / undisclosed FI value.",
+        "3(4) Permitted currencies (FEMA Deposit Regs, 2016): RBI reference rate on valuation date (30 Mar 2026 per CBDT FAQ Q.55).",
+        "3(5) Non-permitted currencies: Local → USD (local Central Bank, else regulated local bank) → INR via RBI reference rate."
+      ],
+      formula: "Illus. 1: H1(25L→BA)=Nil | BA(70L−30L)=40L | H2=50L\nIllus. 2: FI(70L−60L)=10L | FA=80L",
+      illus: "Try the exact two-step FX converter & reinvestment deduction in Tab 2 (Calculators)."
+    },
+    {
+      id: "R4", num: "Rule 4", title: "Amount Payable (Cat A vs B)", mini: "60% (30% tax + 100% penalty) or Flat ₹1L",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Sections 132 & 133 Table",
+      plain: "Sets the exact bill. Category A (Sl. 1) charges 30% tax PLUS 100% of tax as penalty (= 60%) up to ₹1 Cr combined. Category B (Sl. 2) charges a flat ₹1 lakh up to ₹5 Cr combined.",
+      highlights: [
+        "Sl. No. 1 (Cat A): Undisclosed assets + undisclosed foreign income ≤ ₹1 Cr → 30% tax + 100% penalty (= 60%).",
+        "Sl. No. 2 (Cat B): Tax-paid / NRI-acquired assets omitted from Schedule FA ≤ ₹5 Cr → flat ₹1,00,000.",
+        "PDF explicitly names the 100% addition 'penalty' (Rule 4 Illus. 1)."
+      ],
+      formula: "Cat A Payable = (Asset + FI) × 0.30 [tax] + (Asset + FI) × 0.30 [penalty]  (if ≤ ₹1 Cr)",
+      illus: "Illus. 1: ₹60L BA + ₹20L FI = ₹80L → ₹48L payable. Illus. 2: ₹3 Cr land → ₹1L fee. Illus. 3: ₹2.5 Cr MF + ₹4 Cr QS = ₹6.5 Cr → INELIGIBLE."
+    },
+    {
+      id: "R5", num: "Rule 5", title: "Form 1 & 20% Safe Harbour", mini: "Variance ≤ 20% won't void (excl. banks)",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 134(3) of Finance Act, 2026",
+      plain: "Requires electronic Form 1 within the ₹1 Cr / ₹5 Cr cliffs. Protects honest non-bank valuation errors up to 20% from voiding the declaration for misrepresentation.",
+      highlights: [
+        "5(1): Aggregate Sl. 1 ≤ ₹1 Cr and Sl. 2 ≤ ₹5 Cr in electronic Form 1.",
+        "5(2): For non-bank assets, variance ≤ 20% between declared FMV and AO/authority value alone does NOT void declaration for misrepresentation, suppression, or false particulars.",
+        "Does NOT protect bank accounts (deterministic deposit sum)."
+      ],
+      formula: "Protected iff (non-bank asset) AND |AO_FMV − Declared_FMV| / Declared_FMV ≤ 20%",
+      illus: "Illus. 1 (Cat A): ₹80L Eligible, ₹1.20 Cr Not, ₹90L Eligible, ₹1.50 Cr Not. Illus. 2 (Cat B): ₹4.5 Cr Eligible, ₹6.5 Cr Not."
+    },
+    {
+      id: "R6", num: "Rule 6", title: "Order in Form 2", mini: "Electronic demand order by Systems",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 135(1) of Finance Act, 2026",
+      plain: "After you file Form 1, Pr. DGIT / DGIT (Systems) issues an electronic order in Form 2 stating the exact amount payable (tax + penalty, or fee).",
+      highlights: [
+        "Passed electronically in Form 2 under Section 135(1).",
+        "No more revisions to Form 1 once Form 2 is issued [per CBDT FAQs]."
+      ],
+      formula: null,
+      illus: "For Dec 2026 Form 1 filings, Form 2 is due within 1 month from end of Dec 2026 → by 31 Jan 2027 [Act s. 135]."
+    },
+    {
+      id: "R7", num: "Rule 7", title: "Payment, Interest & Form 3", mini: "2 mo free | +2 mo @ 1%/mo | >4 mo lost",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "Following Form 2 (Challan ITNS 289)",
+      plain: "Pay Form 2 electronically and report proof via Form 3. You get 2 months interest-free from the end of Form 2's month, then 2 extra months at 1%/month on the full amount. Missing 4 months forfeits everything.",
+      highlights: [
+        "Months 1–2 after end of Form 2 month: 0% interest.",
+        "Month 3 (or part thereof): 1% on full Form 2 amount.",
+        "Month 4 (or part thereof): 2% on full Form 2 amount.",
+        "After 4 months: Benefit of the Scheme is NOT available."
+      ],
+      formula: "Late fee = Form2_Amount × (0.01 × delayMonths)   where delayMonths ∈ {1, 2}",
+      illus: "Order 22 Sep 2026 (EOM 30 Sep): Free till 30 Nov (₹48L); 17 Dec = ₹48,48,000; 23 Jan 2027* = ₹48,96,000; 5 Feb 2027* = LOST. (*PDF prints typo '2026'.)"
+    },
+    {
+      id: "R8", num: "Rule 8", title: "Form 4 Validity Certificate", mini: "Issued ≤ 1 mo from Form 3 month end",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "For Section 139 of Finance Act, 2026",
+      plain: "The final trophy: Form 4 certifies your Form 1 declaration and payment are valid, locking in immunity from BMA 2015 tax, penalty, and prosecution for declared items.",
+      highlights: [
+        "Issued electronically in Form 4 within 1 month from the end of the month of Form 3 submission.",
+        "Does NOT grant FEMA immunity or cover undeclared assets [Act/FAQs]."
+      ],
+      formula: null,
+      illus: "Always download and permanently archive Form 4 alongside your source proofs."
+    },
+    {
+      id: "R9", num: "Rule 9", title: "Formats, Security & DSC vs EVC", mini: "DSC mandatory if ITR requires DSC",
+      badge: "G.S.R. 732(E) PDF", badgeClass: "badge-green",
+      statute: "Procedural & IT Security Mandate",
+      plain: "Gives Pr. DGIT / DGIT (Systems) authority to define electronic formats, security, and archiving — and strictly dictates who must use a Digital Signature Certificate (DSC).",
+      highlights: [
+        "9(1)(i): DSC is MANDATORY if your return of income is required to be furnished under digital signature.",
+        "9(1)(ii): EVC (e.g., Aadhaar OTP / bank / demat) applies ONLY in cases NOT covered by clause (i).",
+        "9(2): Pr. DGIT / DGIT (Systems) oversees security, archival & retrieval of Forms 1–4."
+      ],
+      formula: null,
+      illus: "Applies across Forms 1, 2, 3, and 4."
+    }
+  ];
+
+  const QA_DATA = [
+    { cat: "Eligibility & Years", q: "When does FAST-DS 2026 close, and which date is used for valuation?", a: "Form 1 closes on 31 December 2026 (scheme started 16 August 2026). All asset values are frozen as on 31 March 2026 (the uniform 'valuation date').", trap: "Missing 31 Dec 2026 closes the scheme permanently; you can only rely on regular remedies after that.", cite: "Rules 1(2), 2(1)(e), 2(4) [G.S.R. 732(E)]" },
+    { cat: "Eligibility & Years", q: "What is the difference between Category A and Category B?", a: "Category A (Sl. No. 1, ≤ ₹1 Cr) covers unexplained foreign assets or untaxed foreign income at 60% (30% tax + 100% penalty). Category B (Sl. No. 2, ≤ ₹5 Cr) covers assets bought with already-taxed income or while Non-Resident that were merely omitted from Schedule FA — flat ₹1,00,000 total.", trap: "Even a single small untaxed dividend reinvested into an asset (DRIP) can taint it from Category B to Category A (CBDT FAQ Q.70).", cite: "Rule 4 & Illus. 1–3 [G.S.R. 732(E)]; CBDT FAQ Q.70" },
+    { cat: "Eligibility & Years", q: "I missed reporting in 3 past years — do I pay ₹1 lakh per year?", a: "No! Under Category B, a single flat ₹1,00,000 fee covers ALL eligible omitted assets across ALL omitted years combined (as long as the aggregate value on 31 Mar 2026 is ≤ ₹5 Cr).", trap: "If your combined Category B value hits ₹5.01 Cr, the ENTIRE category becomes ineligible (strict cliff — no partial claim).", cite: "Rule 4 Illus. 2–3; Rule 5(1) [G.S.R. 732(E)]" },
+    { cat: "Eligibility & Years", q: "If I missed Schedule FA ONLY for AY 2026-27 (FY 2025-26), should I use FAST-DS?", a: "Usually no. Finance Act, 2026 extended the Revised Return window under Section 139(5) up to 31 March 2027. File a Revised Return instead (₹0 late fee up to 31 Dec 2026; ₹1,000/₹5,000 fee under s. 234-I from 1 Jan–31 Mar 2027).", trap: "This does NOT fix omissions in AY 2025-26 or earlier years.", cite: "IT Act s. 139(5) & s. 234-I [Finance Act, 2026]" },
+    { cat: "Eligibility & Years", q: "What about the ₹20 lakh exemption under the Black Money Act?", a: "If your omitted foreign MOVABLE assets (excluding immovable property) stay ≤ ₹20 lakh aggregate, BMA ss. 42/43 penalties (₹10L/yr) and ss. 49/50 prosecution do not apply (retrospective w.e.f. 1 Oct 2024).", trap: "Does NOT cover foreign real estate, does NOT waive income tax on untaxed foreign income, and bank deposit sums can easily push an old account above ₹20L.", cite: "BMA ss. 42, 43, 49, 50 [FA 2024 & FA 2026]" },
+    { cat: "Eligibility & Years", q: "I reported my shares in years when I sold them, but skipped quiet years. Am I fine?", a: "No. Schedule FA is holding-based, NOT transaction-based. Every ROR calendar year you held the asset required disclosure — later-year reporting does not retroactively cure earlier silent gaps.", trap: "Use Category B (₹1L flat) to close all historical ROR gaps if total movable value exceeded ₹20L.", cite: "Schedule FA rules; CBDT FAQs" },
+    { cat: "Eligibility & Years", q: "Can current NRIs or RNORs file FAST-DS 2026?", a: "Yes — if they were Resident in India during the previous year the foreign income relates to or in which the foreign asset was acquired.", trap: "An individual who has ALWAYS been an NRI has no ROR Schedule FA obligation.", cite: "Finance Act, 2026 ss. 131–132 [Act/FAQ]" },
+    { cat: "Eligibility & Years", q: "Who is completely barred from using FAST-DS 2026?", a: "Two hard statutory bars (Section 140): (1) PMLA proceedings initiated/pending over proceeds of crime, and (2) any AY where a Black Money Act assessment was already completed before filing.", trap: "Pending (unfinished) IT/BMA notices do NOT bar you — Section 141 requires the AO to factor your valid declaration into pending proceedings.", cite: "Finance Act, 2026 ss. 140–141 [Act/FAQ]" },
+    { cat: "Eligibility & Years", q: "Why does Challan ITNS 289 show AY 2026-27 even for 2019 assets?", a: "The e-Pay Tax portal hardcodes AY 2026-27 for all FAST-DS payments regardless of which historical year(s) the asset or income originated in. Select Minor Head 116 (individual/non-corporate) or 115 (corporate).", trap: "Do not panic or try to edit the Assessment Year — it is intentionally locked by the portal.", cite: "Challan ITNS 289 User Manual [incometax.gov.in]" },
+    { cat: "Bank & Dormant", q: "Do I have to report dormant, inactive, or zero-balance foreign bank accounts?", a: "Yes. Active, dormant, inactive, zero-balance, and closed foreign bank accounts are all reportable in Schedule FA. Under FATCA/CRS, foreign banks transmit dormant and closed account statuses automatically to India.", trap: "Formally close unwanted dormant accounts, keep the closure letter, and report one final time for the year of closure.", cite: "Schedule FA; FATCA/CRS; CBDT FAQs" },
+    { cat: "Bank & Dormant", q: "How is a foreign bank account valued under FAST-DS 2026?", a: "NOT closing balance! Rule 3(1)(e) takes the SUM OF ALL DEPOSITS from account opening (or since a prior BMA Ch. VI declaration) up to 31 Mar 2026, reducing only subsequent deposits that offset prior withdrawals from the same account.", trap: "Official Rule 3(1)(e) Illustration 1 turns $6,000 gross deposits / $4,400 closing balance into $4,900 statutory value. A final withdrawal with no later deposit does NOT reduce prior counted deposits.", cite: "Rule 3(1)(e) & Illus. 1–2 [G.S.R. 732(E)]" },
+    { cat: "Bank & Dormant", q: "What if I can't download 10-year-old statements for a dormant account?", a: "Request archive statements from the bank, or reconstruct deposits using old payslips, W-2s, wire transfer receipts, and prior tax returns. Retain a clear workpaper.", trap: "The 20% valuation safe harbour in Rule 5(2) explicitly EXCLUDES bank accounts.", cite: "Rule 3(1)(e) & Rule 5(2) [G.S.R. 732(E)]" },
+    { cat: "Bank & Dormant", q: "How are joint foreign bank accounts treated?", a: "Each joint holder must independently check their compliance obligation even if they didn't fund the account. Value is split by documented ownership share, or equally if indeterminate.", trap: "Being a 'convenience' joint holder (e.g., spouse/parent) does NOT exempt you from Schedule FA.", cite: "CBDT Supplementary FAQs Q51–Q93" },
+    { cat: "RSUs & ESOPs", q: "My employer already deducted TDS on my RSUs/ESOPs in Form 16. Do I still need Schedule FA?", a: "YES. Form 16 only covers salary perquisite tax — it does NOT satisfy the separate statutory duty to report foreign shares and brokerage cash in Schedule FA.", trap: "Shares from Form-16-taxed perquisites go in Category B (₹1L flat). Any unreported dividends, sweep interest, or capital gains go in Category A (60%).", cite: "Schedule FA; CBDT FAQs" },
+    { cat: "RSUs & ESOPs", q: "What counts as a 'quoted share' under FAST-DS 2026?", a: "Rule 3 Explanation 1 imposes strict quantitative tests: the exchange must be government-supervised with > USD 1 billion annual traded share value in each of the 3 prior calendar years, AND the share class must trade ≥ 60 business days and ≥ 10% of average outstanding shares in the prior calendar year.", trap: "Thinly traded small-cap foreign listed shares fail this test and are legally valued as 'unquoted' shares!", cite: "Rule 3, Explanation 1 [G.S.R. 732(E)]" },
+    { cat: "RSUs & ESOPs", q: "Why is DRIP (dividend reinvestment) dangerous for Category B?", a: "If you forgot to declare small foreign dividends on your Indian ITR and those dividends automatically bought fractional shares, that asset now mixes taxed principal with untaxed income — disqualifying Category B.", trap: "Audit brokerage dividend history carefully before classifying an account as '100% clean Category B'.", cite: "CBDT Supplementary FAQ Q.70" },
+    { cat: "Valuation & Valuer", q: "Is a formal valuer report mandatory for foreign property, jewellery, art, or unquoted shares?", a: "No — it is OPTIONAL ('may obtain'). Under Rule 3 provisos, if you do not obtain a valuation from a valuer recognised by the foreign Government/agency, the 'indexed cost of acquisition' (per s. 48, IT Act 1961) is deemed to be the FMV.", trap: "Quoted shares (3(1)(c)(i)), bank accounts (3(1)(e)), and firm/AOP/LLP interests (3(1)(f)) do NOT get an indexed-cost fallback. Always verify live portal upload prompts too.", cite: "Rule 3(1)(a),(b),(c)(ii–iii),(d),(g) [G.S.R. 732(E)]" },
+    { cat: "Valuation & Valuer", q: "Which exchange rate do I use — SBI TTBR or RBI reference rate?", a: "For FAST-DS Form 1 valuation (Rule 3(4)), use the RBI reference rate on the valuation date — since 31 Mar 2026 had no published RBI rate, CBDT FAQ Q.55 specifies 30 March 2026 (USD/INR ₹94.6543). For annual Schedule FA / Rule 115, continue using SBI TTBR.", trap: "For non-permitted exotic currencies (Rule 3(5)), do a 2-step conversion: Local → USD (local Central Bank, else regulated local bank) → INR (RBI reference rate).", cite: "Rule 3(4)–(5) [G.S.R. 732(E)]; CBDT FAQ Q.55" },
+    { cat: "Valuation & Valuer", q: "What if I sold a foreign stock or property before 31 March 2026 and moved the money into a new asset?", a: "Rule 3(2) values a pre-valuation-date sold asset at higher of cost or sale price. Rule 3(3) prevents double-counting by subtracting any proceeds demonstrably reinvested into another declared asset or bank account (and likewise for undisclosed FI used to buy an asset).", trap: "Even closed/sold historical assets must be accounted for if omitted in an earlier ROR year.", cite: "Rule 3(2)–(3) & Illus. 1–2 [G.S.R. 732(E)]" },
+    { cat: "Crypto & CARF", q: "I bought small crypto years ago on an Indian exchange (CoinDCX/ZebPay). Does FAST-DS apply?", a: "No. Domestic Indian exchanges are Indian assets — completely outside FAST-DS and Schedule FA. Only standard s. 115BBH (30% + cess on realized gains) applies.", trap: "Foreign custodial exchanges (Binance, Coinbase, Kraken, KuCoin) have foreign nexus and are different.", cite: "Practitioner view; IT Act s. 115BBH" },
+    { cat: "Crypto & CARF", q: "What about old random crypto left on a foreign exchange (Binance/Coinbase) or self-custody wallet?", a: "Pure buy-and-hold from taxed money on a foreign custodial exchange maps to Category B ('Any other asset' — ₹0 extra fee if you're already paying the ₹1L Cat B fee!). Realized trades, crypto-to-crypto swaps, staking rewards, or airdrops never reported in Schedule VDA are Category A (60%). Self-custody/hardware wallets remain a legal grey area with no explicit CBDT situs rule.", trap: "Under CBDT's CARF Guidance Note (July 2026; IT Act s. 509 / Rules 241–244), due diligence began 1 Jan 2026, first Form 167 filings are due 31 May 2027, and global auto-exchange rolls out in 2027–2028.", cite: "Rule 3(1)(g); CBDT CARF Guidance Note (Jul 2026)" },
+    { cat: "Filing & Payment", q: "Can I e-verify Form 1 with Aadhaar OTP, or do I need a DSC?", a: "Check Rule 9(1) carefully! If your Income Tax Return is required to be furnished under Digital Signature Certificate (DSC), you MUST verify Form 1–4 under DSC. EVC (including Aadhaar OTP / bank / demat) is allowed ONLY if DSC is not required.", trap: "Don't wait until 31 Dec evening to discover your DSC token is expired.", cite: "Rule 9(1)(i)–(ii) [G.S.R. 732(E)]" },
+    { cat: "Filing & Payment", q: "Can I revise Form 1 if I spot an error after submitting?", a: "Only BEFORE Form 2 is issued. Once Pr. DGIT / DGIT (Systems) initiates or passes Form 2, overlapping revisions are restricted.", trap: "Double-check bank deposit sums, DRIP/dividend taint, and cliff totals BEFORE hitting Submit.", cite: "CBDT Supplementary FAQs Q51–Q93" },
+    { cat: "Filing & Payment", q: "What happens if I pay late after receiving Form 2?", a: "You get 2 months from end of Form 2's month at 0% interest. Month 3 (or part) costs 1%; Month 4 (or part) costs 2% on the FULL Form 2 amount. Paying even 1 day past Month 4 forfeits Scheme benefits completely.", trap: "Keep calendar reminders immediately once Form 2 arrives — typically by 31 Jan 2027 for Dec 2026 filings.", cite: "Rule 7 & Illustration [G.S.R. 732(E)]" },
+    { cat: "Scrutiny & FEMA", q: "What if the tax officer later values my property/shares slightly higher than I declared?", a: "Under Rule 5(2) (for Section 134(3)), for any NON-bank asset, a variance of up to 20% between your declared FMV and the AO's valuation will NOT by itself void your declaration for misrepresentation, suppression, or false particulars.", trap: "Does NOT cover bank accounts, intentional suppression of entire assets, or Cat A disguised as Cat B. If a declaration is voided, money already paid is non-refundable (s. 138).", cite: "Rule 5(2) [G.S.R. 732(E)]; Act s. 138" },
+    { cat: "Scrutiny & FEMA", q: "Does FAST-DS 2026 also protect me from FEMA / RBI violations?", a: "NO — zero FEMA immunity. FAST-DS only grants immunity under the Black Money Act, 2015. If foreign assets involved LRS, ODI, gift, or retention breaches, consult a FEMA specialist separately.", trap: "Never assume tax amnesty = exchange-control amnesty.", cite: "Finance Act, 2026 s. 139 [Act/FAQ]" },
+    { cat: "Scrutiny & FEMA", q: "Can an educated resident Indian file Form 1 themselves without a CA?", a: "YES for clean Category B cases (e.g., Form-16-taxed listed RSUs/ESOPs only, zero DRIP/untaxed income, no bank churn, well under ₹5 Cr). Get a CA sanity check (Amber) if you have foreign bank accounts (sum-of-deposits math), dormant accounts, 401(k)s, joint accounts, or crypto. Do NOT DIY (Red) any Category A, mixed-fund/DRIP, unquoted equity, real estate, pending notice, or FEMA case.", trap: "Schedule FA uses Calendar Year (Jan–Dec) while FSI/TR use Indian FY (Apr–Mar) — don't conflate them.", cite: "Rules 3, 5, 9 [G.S.R. 732(E)] & CBDT FAQs" }
+  ];
+
+  const CHECKLIST_DATA = [
+    { phase: "Phase 1 — Audit Historical ITRs & Residency", items: [
+      { id: "c1", t: "List every AY where you were Resident & Ordinarily Resident (ROR)", d: "Non-resident years had no Schedule FA requirement." },
+      { id: "c2", t: "Check past returns for missing Schedule FA (CY) vs Schedule FSI/TR (FY)", d: "Download and review your past filed ITR-2/ITR-3 acknowledgements/JSONs from the e-Filing portal." },
+      { id: "c3", t: "Rule out Section 140 hard disqualifiers", d: "Confirm no PMLA proceedings and no already-completed BMA assessment for the target AY." },
+      { id: "c4", t: "Check if Revised Return (AY 2026-27) or ≤ ₹20L relief already solves it", d: "Revised return u/s 139(5) runs to 31 Mar 2027 (s. 234-I fee from 1 Jan). Movable assets ≤ ₹20L get BMA s. 42/43/49/50 relief." }
+    ]},
+    { phase: "Phase 2 — Complete Asset Inventory & Classification", items: [
+      { id: "c5", t: "Inventory ALL active, dormant, zero-balance & closed foreign bank accounts", d: "Include joint accounts (each holder evaluates independently). Search old emails for forgotten accounts." },
+      { id: "c6", t: "Inventory ALL listed RSUs/ESOPs, MFs, unquoted shares, property, Firm/LLP & pensions", d: "Include assets sold/closed before 31 Mar 2026 if previously omitted." },
+      { id: "c7", t: "Triage old/small crypto wallets & exchanges", d: "Exclude Indian exchanges. Check live foreign KYC'd exchanges (Binance/Coinbase) — CARF Form 167 begins May 2027." },
+      { id: "c8", t: "Audit strictly for silent Category A leaks (interest, dividends, DRIP, crypto swaps)", d: "Any mixed untaxed reinvestment can taint Category B into Category A (CBDT FAQ Q.70)." }
+    ]},
+    { phase: "Phase 3 — Exact Rule 3 Valuation & Cliff Verification", items: [
+      { id: "c9", t: "Calculate bank account values using Rule 3(1)(e) sequential offset pool", d: "Use Tab 2 Bank Calculator — never use closing balance." },
+      { id: "c10", t: "Confirm quoted shares pass Rule 3 Explanation 1 tests", d: "Exchange > USD 1B turnover (3 prior CYs); ≥ 60 business days & ≥ 10% share volume." },
+      { id: "c11", t: "Decide optional foreign valuer report vs indexed-cost fallback", d: "Rule 3 provisos allow s. 48 indexed cost for bullion, art, unquoted equity/sec., property & 'other' assets." },
+      { id: "c12", t: "Apply Rule 3(3) reinvestment netting & Rule 3(4)/(5) RBI FX rates", d: "30 Mar 2026 RBI reference rate (USD/INR ₹94.6543). Two-step Local → USD → INR for non-permitted currencies." },
+      { id: "c13", t: "Verify strict cliff headroom (Cat A ≤ ₹1 Cr; Cat B ≤ ₹5 Cr)", d: "Get CA review if within ~20% of either cliff or any Amber/Red trigger applies." }
+    ]},
+    { phase: "Phase 4 — Form 1 Filing (By 31 December 2026)", items: [
+      { id: "c14", t: "Check FEMA / LRS compliance separately", d: "FAST-DS grants ZERO FEMA immunity." },
+      { id: "c15", t: "Prepare PDF/ZIP attachments (≤ 5 MB each) & archive source proofs", d: "Save Form 16s, past ITRs, LRS receipts, bank statements & valuer reports (if obtained)." },
+      { id: "c16", t: "Confirm Rule 9(1) verification mode (DSC vs EVC)", d: "DSC is mandatory if your ITR requires DSC; verify token validity BEFORE 31 Dec." },
+      { id: "c17", t: "Submit & e-verify Form 1 on incometax.gov.in by 31 Dec 2026", d: "Path: e-File → Income Tax Forms → Forms as per other Acts → Form 1 of FADS 2026." }
+    ]},
+    { phase: "Phase 5 — Post-Filing Lifecycle & Ongoing Compliance", items: [
+      { id: "c18", t: "Track Form 2 Order (expected ≤ 1 mo from end of Form 1 month)", d: "For Dec 2026 filings → by 31 Jan 2027." },
+      { id: "c19", t: "Pay via Challan ITNS 289 within 2 mo (interest-free) & submit Form 3", d: "Minor Head 116 (individual) / 115 (corporate); AY 2026-27 is pre-filled. Max 4 mo hard cutoff (+1%/+2%)." },
+      { id: "c20", t: "Download & permanently archive Form 4 Validity Certificate", d: "Issued ≤ 1 mo from end of Form 3 submission month (Rule 8)." },
+      { id: "c21", t: "Keep reporting active foreign assets in future Schedule FA (CY) & FSI/TR (FY)", d: "Close unwanted dormant accounts and report them one final time in the year of closure." }
+    ]}
+  ];
+
+  /* -------------------------------------------------------------
+     HEADER DEADLINE BADGE
+     ------------------------------------------------------------- */
+  (function initDeadline() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const last = new Date(2026, 11, 31);
+    const days = Math.round((last - today) / 86400000);
+    const el = document.getElementById("deadline-badge");
+    if (days > 0) {
+      el.textContent = "Deadline: 31 Dec 2026 (" + days + " day" + (days === 1 ? "" : "s") + " left)";
+      if (days <= 7) el.classList.add("urgent");
+    } else if (days === 0) {
+      el.textContent = "FINAL DAY: 31 Dec 2026!";
+      el.classList.add("urgent");
+    } else {
+      el.textContent = "Filing Window Closed (31 Dec 2026)";
+      el.classList.add("urgent");
+    }
+  })();
+
+  /* -------------------------------------------------------------
+     TAB NAVIGATION
+     ------------------------------------------------------------- */
+  function activateTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabId));
+  }
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+  document.querySelectorAll(".subtab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const c = btn.dataset.calc;
+      document.querySelectorAll(".subtab-btn").forEach((b) => b.classList.toggle("active", b.dataset.calc === c));
+      document.querySelectorAll(".calc-panel").forEach((p) => p.classList.toggle("active", p.id === "calc-" + c));
+    });
+  });
+
+  /* -------------------------------------------------------------
+     TAB 1: ELIGIBILITY WIZARD
+     ------------------------------------------------------------- */
+  function bindChipToggle(containerId, cb) {
+    const root = document.getElementById(containerId);
+    root.querySelectorAll(".chip").forEach((chip) => {
+      const input = chip.querySelector("input");
+      chip.addEventListener("click", () => {
+        setTimeout(() => { chip.classList.toggle("selected", input.checked); cb(); }, 0);
+      });
+    });
+  }
+  function bindRadioToggle(containerId, cb) {
+    const root = document.getElementById(containerId);
+    root.querySelectorAll(".radio-card").forEach((card) => {
+      const input = card.querySelector("input");
+      card.addEventListener("click", () => {
+        root.querySelectorAll(".radio-card").forEach((c) => c.classList.toggle("selected", c.querySelector("input").checked));
+        cb();
+      });
+    });
+  }
+  function getChecked(containerId) {
+    return Array.from(document.querySelectorAll("#" + containerId + " input:checked")).map((i) => i.value);
+  }
+
+  function renderWizard() {
+    const bars = getChecked("wiz-bars");
+    const yearScope = document.querySelector("input[name='wiz-year']:checked").value;
+    const assets = getChecked("wiz-assets");
+    const src = document.querySelector("input[name='wiz-src']:checked").value;
+    const band = document.getElementById("wiz-band").value;
+    const extras = getChecked("wiz-extras");
+
+    const hasRealEstate = assets.includes("property");
+    const hasOnlyIndiaCrypto = assets.length > 0 && assets.every((a) => a === "crypto_india");
+    const hasComplexAssets = assets.some((a) => ["unquoted", "property", "firm", "retire", "crypto_self"].includes(a));
+    const hasBank = assets.includes("bank") || assets.includes("dormant");
+    const hasForeignCrypto = assets.includes("crypto_foreign");
+    const hasSelfCrypto = assets.includes("crypto_self");
+    const hasIndiaCrypto = assets.includes("crypto_india");
+
+    let cls = "verdict-amber";
+    let kicker = "Recommended Pathway";
+    let title = "";
+    let fee = "";
+    let tierBadge = `<span class="badge badge-amber">DIY Tier: Amber (Prep + CA Sanity Check)</span>`;
+    const notes = [];
+    const warnings = [];
+
+    if (bars.length > 0) {
+      cls = "verdict-red";
+      title = "INELIGIBLE — Section 140 Statutory Bar";
+      fee = "Cannot use FAST-DS 2026";
+      tierBadge = `<span class="badge badge-red">Do NOT DIY — Tax Counsel Required</span>`;
+      if (bars.includes("pmla")) warnings.push("Active/initiated <strong>PMLA</strong> proceedings over proceeds of crime disqualify you under Section 140.");
+      if (bars.includes("bma_done")) warnings.push("An AY with a <strong>completed Black Money Act assessment</strong> prior to filing is excluded under Section 140.");
+      notes.push("Do not submit Form 1 or remit ITNS 289 (payments are non-refundable under s. 138).");
+    } else if (hasOnlyIndiaCrypto) {
+      cls = "verdict-green";
+      title = "FAST-DS Not Applicable (Domestic Assets Only)";
+      fee = "₹0 FAST-DS fee";
+      tierBadge = `<span class="badge badge-green">Standard Domestic Tax Rules</span>`;
+      notes.push("Indian crypto exchanges (CoinDCX, ZebPay, etc.) are domestic holdings outside FAST-DS & Schedule FA.");
+      notes.push("Report any realized VDA gains under standard s. 115BBH (30% + cess, no loss set-off).");
+    } else if (yearScope === "ay2627_only") {
+      cls = "verdict-blue";
+      title = "Use Revised Return u/s 139(5) — Skip FAST-DS";
+      fee = "₹0 late fee till 31 Dec 2026 | ₹1,000 / ₹5,000 (s. 234-I) from 1 Jan–31 Mar 2027";
+      tierBadge = `<span class="badge badge-green">DIY Feasible (ITR Revision)</span>`;
+      notes.push("Finance Act, 2026 extended AY 2026-27 revised returns to <strong>31 March 2027</strong>.");
+      notes.push("Disclose all continuing foreign holdings in <strong>Schedule FA (CY 2025)</strong> and foreign income in <strong>Schedule FSI/TR (FY 2025-26)</strong>.");
+    } else if (band === "le20l" && !hasRealEstate && src === "clean") {
+      cls = "verdict-green";
+      title = "Likely Unnecessary — Check ≤ ₹20L BMA Relief";
+      fee = "₹0 FAST-DS fee (if truly ≤ ₹20L incl. bank deposit sums)";
+      tierBadge = `<span class="badge badge-amber">Verify Bank Deposit Sums First</span>`;
+      notes.push("Movable foreign assets ≤ ₹20 lakh (excluding real estate) get BMA ss. 42/43 penalty & ss. 49/50 prosecution relief (retrospective w.e.f. 1 Oct 2024).");
+      notes.push("Because all foreign income was taxed, consider fixing AY 2026-27 via Revised Return and keeping a clean valuation workpaper.");
+      if (hasBank) warnings.push("<strong>Bank Deposit-Sum Check:</strong> Verify Rule 3(1)(e) sum of deposits (not closing balance) stays safely ≤ ₹20L before skipping FAST-DS.");
+    } else if (src === "clean") {
+      if (band === "gt5cr") {
+        cls = "verdict-red";
+        title = "INELIGIBLE — Exceeds ₹5 Cr Category B Cliff";
+        fee = "Strict statutory cliff (Rule 4 Illus. 3)";
+        tierBadge = `<span class="badge badge-red">Do NOT DIY — Cross-Border Tax CA</span>`;
+        warnings.push("Combined Category B value exceeding ₹5 crore disqualifies the <strong>entire</strong> category.");
+      } else {
+        cls = "verdict-amber";
+        title = "FAST-DS Category B (Table Sl. No. 2)";
+        fee = "Flat ₹1,00,000 (covers ALL omitted years & Cat B assets combined)";
+        const isGreen = !hasBank && !hasComplexAssets && !hasForeignCrypto && !extras.includes("notice") && !extras.includes("fema") && !extras.includes("joint") && band !== "1cr_5cr";
+        if (isGreen) {
+          cls = "verdict-green";
+          tierBadge = `<span class="badge badge-green">DIY Tier: Green (Clean Listed RSUs/MFs)</span>`;
+        } else if (hasRealEstate || extras.includes("fema") || extras.includes("notice")) {
+          cls = "verdict-red";
+          tierBadge = `<span class="badge badge-red">DIY Tier: Red (CA + FEMA Review Recommended)</span>`;
+        } else {
+          tierBadge = `<span class="badge badge-amber">DIY Tier: Amber (DIY Prep + Quick CA Check)</span>`;
+        }
+        notes.push("File consolidated Form 1 by <strong>31 December 2026</strong>.");
+        notes.push("Keep Form 16s, past ITRs, LRS receipts & broker statements proving clean taxed/NRI funding.");
+        if (hasBank) warnings.push("<strong>Rule 3(1)(e) Bank Trap:</strong> Value using cumulative deposits minus withdrawal-offset pool (Tab 2), NOT closing balance.");
+        if (assets.includes("dormant")) warnings.push("<strong>Dormant/Closed Accounts:</strong> Still reportable via FATCA/CRS. Close unwanted accounts and report one final time in closure year.");
+        if (hasForeignCrypto) warnings.push("<strong>Foreign Crypto (Buy &amp; Hold):</strong> Map to residuary 'Any other asset' (₹0 extra fee inside Cat B!). Live foreign exchanges enter CARF Form 167 reporting by May 2027.");
+        if (assets.includes("rsu")) warnings.push("<strong>RSU/ESOP Dividend Check:</strong> Confirm ZERO tiny unreported dividends or DRIP reinvestments (which taint Cat B into Cat A per FAQ Q.70).");
+      }
+    } else {
+      // mixed or unexplained -> Category A risk
+      if (band === "1cr_5cr" || band === "gt5cr") {
+        cls = "verdict-red";
+        title = "INELIGIBLE FOR CATEGORY A — Exceeds ₹1 Cr Cliff";
+        fee = "Cat A cap is strictly ₹1 crore (Rule 5(1))";
+        tierBadge = `<span class="badge badge-red">Do NOT DIY — Tax Specialist Mandatory</span>`;
+        warnings.push(src === "mixed" ? "Mixed untaxed reinvestments/DRIP risk tainting assets into Category A (FAQ Q.70), where the cliff is ₹1 Cr." : "Aggregate undisclosed assets + income > ₹1 Cr disqualifies Category A.");
+      } else {
+        cls = "verdict-red";
+        title = src === "mixed" ? "Category A Risk (Mixed-Fund Taint — FAQ Q.70)" : "FAST-DS Category A (Table Sl. No. 1)";
+        fee = "60% payable (30% tax + 100% penalty) on untaxed/tainted value";
+        tierBadge = `<span class="badge badge-red">DIY Tier: Red (Do NOT DIY)</span>`;
+        warnings.push(src === "mixed"
+          ? "<strong>Mixed-Fund Taint:</strong> Untaxed dividends/interest/DRIP mixed with taxed funds can push the asset into Category A (60%). A CA should check if untaxed income can be cleanly isolated."
+          : "Unexplained assets or untaxed foreign income (incl. crypto swaps/staking) fall in Category A at 60% (30% tax + 100% penalty).");
+        notes.push("Use Tab 2's Cat A/B Estimator to preview exact liability.");
+      }
+    }
+
+    if (hasSelfCrypto) warnings.push("<strong>Self-Custody Crypto:</strong> Legal grey area — CBDT/Schedule FA do not explicitly define situs. Confirm with a CA.");
+    if (hasIndiaCrypto && !hasOnlyIndiaCrypto) notes.push("Exclude Indian crypto exchanges from Form 1 (domestic only).");
+    if (assets.includes("unquoted") || assets.includes("property")) notes.push("<strong>Optional Valuer Report (Rule 3):</strong> You may obtain a foreign-Govt-recognised valuer report, OR skip it and use <em>indexed cost of acquisition</em> (s. 48) as deemed FMV.");
+    if (assets.includes("firm")) notes.push("<strong>Firm / AOP / LLP (Rule 3(1)(f)):</strong> Value using net asset (A+B−L) capital ratio + dissolution/profit ratio.");
+    if (extras.includes("notice")) notes.push("<strong>Pending Notice (Sec 141):</strong> Does NOT disqualify you — AO must factor a valid FAST-DS declaration into pending proceedings.");
+    if (extras.includes("fema")) warnings.push("<strong>ZERO FEMA Immunity:</strong> FAST-DS covers BMA 2015 only. Review LRS/ODI/retention rules separately with a FEMA specialist.");
+    if (extras.includes("joint")) notes.push("<strong>Joint Account:</strong> Each holder must evaluate compliance separately; value splits by ownership share (or equally if indeterminate).");
+    if (extras.includes("itr_dsc")) warnings.push("<strong>Mandatory DSC (Rule 9(1)):</strong> Because your ITR requires DSC, Forms 1–4 MUST be verified via DSC (not Aadhaar OTP/EVC).");
+
+    const box = document.getElementById("wiz-verdict");
+    box.className = "verdict-box " + cls;
+    box.innerHTML = `
+      <div class="verdict-kicker">${kicker}</div>
+      <div class="verdict-title">${title}</div>
+      <div class="verdict-fee">${fee}</div>
+      <div>${tierBadge}</div>
+      ${notes.length ? `<ul class="verdict-list">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : ""}
+      ${warnings.map((w) => `<div class="warn-item">${w}</div>`).join("")}
+    `;
+  }
+
+  bindChipToggle("wiz-bars", renderWizard);
+  bindChipToggle("wiz-assets", renderWizard);
+  bindChipToggle("wiz-extras", renderWizard);
+  bindRadioToggle("wiz-years", renderWizard);
+  bindRadioToggle("wiz-source", renderWizard);
+  document.getElementById("wiz-band").addEventListener("change", renderWizard);
+  renderWizard();
+
+  /* -------------------------------------------------------------
+     TAB 2A: BANK DEPOSIT-OFFSET CALCULATOR
+     ------------------------------------------------------------- */
+  let bankRows = [
+    { date: "2010-04-01", type: "deposit", amount: 1000 },
+    { date: "2011-06-01", type: "deposit", amount: 500 },
+    { date: "2011-08-01", type: "withdrawal", amount: 700 },
+    { date: "2012-04-01", type: "deposit", amount: 500 },
+    { date: "2013-08-01", type: "deposit", amount: 500 },
+    { date: "2019-04-01", type: "deposit", amount: 2500 },
+    { date: "2020-06-01", type: "withdrawal", amount: 400 },
+    { date: "2021-09-01", type: "deposit", amount: 1000 },
+    { date: "2024-05-01", type: "withdrawal", amount: 500 }
+  ];
+
+  function renderBankCalc() {
+    const fxMode = document.getElementById("fx-mode").value;
+    document.getElementById("fx-local-wrap").hidden = fxMode !== "non_permitted";
+    const localUsd = Math.max(0, Number(document.getElementById("fx-local-usd").value) || 0);
+    const fxInr = Math.max(0, Number(document.getElementById("fx-inr").value) || 0);
+    const effRate = fxMode === "non_permitted" ? localUsd * fxInr : fxInr;
+    const reinvest = Math.max(0, Number(document.getElementById("bank-reinvest").value) || 0);
+
+    const res = computeBankLedger(bankRows, reinvest);
+    const inrVal = res.netStatutoryValue * effRate;
+
+    document.getElementById("bank-kpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Gross Deposits</div><div class="kpi-value">${formatFCY(res.grossDeposits)}</div><div class="kpi-sub">Total withdrawals: ${formatFCY(res.totalWithdrawals)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Closing Balance</div><div class="kpi-value">${formatFCY(res.closingBalance)}</div><div class="kpi-sub">NOT used for Rule 3(1)(e)</div></div>
+      <div class="kpi-card highlight"><div class="kpi-label">Statutory Value (FCY)</div><div class="kpi-value">${formatFCY(res.netStatutoryValue)}</div><div class="kpi-sub">Raw: ${formatFCY(res.rawStatutoryValue)} − Reinv: ${formatFCY(res.reinvestmentDeduction)}</div></div>
+      <div class="kpi-card highlight"><div class="kpi-label">INR Value (Rule 3(4)/(5))</div><div class="kpi-value">${formatINR(inrVal)}</div><div class="kpi-sub">Eff. rate: ${effRate.toFixed(4)}</div></div>
+    `;
+
+    const tbody = document.getElementById("bank-tbody");
+    tbody.innerHTML = res.rows.map((r) => `
+      <tr>
+        <td><input type="date" data-bi="${r._i}" data-bf="date" value="${r.date || ""}"></td>
+        <td>
+          <select data-bi="${r._i}" data-bf="type">
+            <option value="deposit" ${r.type === "deposit" ? "selected" : ""}>Deposit</option>
+            <option value="withdrawal" ${r.type === "withdrawal" ? "selected" : ""}>Withdrawal</option>
+          </select>
+        </td>
+        <td><input type="number" min="0" step="any" data-bi="${r._i}" data-bf="amount" value="${r.amount}"></td>
+        <td class="num">${formatFCY(r.poolAfter)}</td>
+        <td class="num"><strong>${r.type === "deposit" ? formatFCY(r.counted) : "—"}</strong>${r.offset > 0 ? `<div style="font-size:0.72rem;color:#64748b;">(offset ${formatFCY(r.offset)})</div>` : ""}</td>
+        <td><button class="btn btn-danger-ghost" type="button" data-bdel="${r._i}" title="Remove row">✕</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" class="empty-state">No rows. Click "+ Add Transaction Row" or load an official preset.</td></tr>`;
+
+    tbody.querySelectorAll("[data-bi]").forEach((el) => {
+      el.addEventListener("change", (e) => {
+        const idx = Number(e.target.dataset.bi);
+        const field = e.target.dataset.bf;
+        bankRows[idx][field] = field === "amount" ? Number(e.target.value) : e.target.value;
+        renderBankCalc();
+      });
+    });
+    tbody.querySelectorAll("[data-bdel]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        bankRows.splice(Number(e.target.dataset.bdel), 1);
+        renderBankCalc();
+      });
+    });
+  }
+
+  document.getElementById("add-bank-row").addEventListener("click", () => {
+    bankRows.push({ date: "2026-03-01", type: "deposit", amount: 0 });
+    renderBankCalc();
+  });
+  document.getElementById("preset-bank-1").addEventListener("click", () => {
+    bankRows = [
+      { date: "2010-04-01", type: "deposit", amount: 1000 },
+      { date: "2011-06-01", type: "deposit", amount: 500 },
+      { date: "2011-08-01", type: "withdrawal", amount: 700 },
+      { date: "2012-04-01", type: "deposit", amount: 500 },
+      { date: "2013-08-01", type: "deposit", amount: 500 },
+      { date: "2019-04-01", type: "deposit", amount: 2500 },
+      { date: "2020-06-01", type: "withdrawal", amount: 400 },
+      { date: "2021-09-01", type: "deposit", amount: 1000 },
+      { date: "2024-05-01", type: "withdrawal", amount: 500 }
+    ];
+    document.getElementById("bank-reinvest").value = 0;
+    renderBankCalc();
+  });
+  document.getElementById("preset-bank-2").addEventListener("click", () => {
+    bankRows = [
+      { date: "2019-04-01", type: "deposit", amount: 2500 },
+      { date: "2020-06-01", type: "withdrawal", amount: 400 },
+      { date: "2021-09-01", type: "deposit", amount: 1000 },
+      { date: "2024-05-01", type: "withdrawal", amount: 500 }
+    ];
+    document.getElementById("bank-reinvest").value = 0;
+    renderBankCalc();
+  });
+  document.getElementById("preset-bank-clear").addEventListener("click", () => {
+    bankRows = [];
+    document.getElementById("bank-reinvest").value = 0;
+    renderBankCalc();
+  });
+  ["fx-mode", "fx-local-usd", "fx-inr", "bank-reinvest"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderBankCalc);
+    document.getElementById(id).addEventListener("change", renderBankCalc);
+  });
+  renderBankCalc();
+
+  /* -------------------------------------------------------------
+     TAB 2B: CATEGORY A & B CLIFF & FEE ESTIMATOR
+     ------------------------------------------------------------- */
+  let cliffItems = [
+    { cat: "A_ASSET", label: "Undisclosed foreign bank account (BA)", gross: 6000000, reinvest: 0 },
+    { cat: "A_INCOME", label: "Undisclosed foreign income (FI)", gross: 2000000, reinvest: 0 }
+  ];
+
+  function renderCliffCalc() {
+    const res = computeCategoryEstimator(cliffItems);
+    const aPct = Math.min(100, (res.catAAgg / 10000000) * 100);
+    const bPct = Math.min(100, (res.catBTotal / 50000000) * 100);
+
+    document.getElementById("cat-a-summary").className = "kpi-card " + (res.catAEligible ? (res.catAAgg > 0 ? "highlight" : "") : "warn");
+    document.getElementById("cat-a-summary").innerHTML = `
+      <div class="kpi-label">Category A (Sl. No. 1) — Cap ₹1,00,00,000</div>
+      <div class="kpi-value">${res.catAEligible ? formatINR(res.catAPayable) : "INELIGIBLE"}</div>
+      <div class="progress-track"><div class="progress-fill ${res.catAEligible ? (aPct > 80 ? "amber" : "") : "danger"}" style="width:${aPct}%"></div></div>
+      <div class="kpi-sub">Aggregate: <strong>${formatINR(res.catAAgg)}</strong> (Assets ${formatINR(res.catAAssetTotal)} + FI ${formatINR(res.catAIncomeTotal)}) · ${res.catAEligible ? `Tax ${formatINR(res.catATax)} + 100% Penalty ${formatINR(res.catAPenalty)}` : "Exceeds ₹1 Cr strict cliff!"}</div>
+    `;
+
+    document.getElementById("cat-b-summary").className = "kpi-card " + (res.catBEligible ? (res.catBTotal > 0 ? "highlight" : "") : "warn");
+    document.getElementById("cat-b-summary").innerHTML = `
+      <div class="kpi-label">Category B (Sl. No. 2) — Cap ₹5,00,00,000</div>
+      <div class="kpi-value">${res.catBEligible ? formatINR(res.catBPayable) : "INELIGIBLE"}</div>
+      <div class="progress-track"><div class="progress-fill ${res.catBEligible ? (bPct > 80 ? "amber" : "") : "danger"}" style="width:${bPct}%"></div></div>
+      <div class="kpi-sub">Aggregate: <strong>${formatINR(res.catBTotal)}</strong> · ${res.catBEligible ? (res.catBTotal > 0 ? "Flat ₹1,00,000 fee (all Cat B assets combined)" : "No Cat B items") : "Exceeds ₹5 Cr strict cliff!"}</div>
+    `;
+
+    const tbody = document.getElementById("cliff-tbody");
+    tbody.innerHTML = res.rows.map((r, i) => `
+      <tr>
+        <td>
+          <select data-ci="${i}" data-cf="cat">
+            <option value="A_ASSET" ${r.cat === "A_ASSET" ? "selected" : ""}>Cat A — Asset</option>
+            <option value="A_INCOME" ${r.cat === "A_INCOME" ? "selected" : ""}>Cat A — Income</option>
+            <option value="B_ASSET" ${r.cat === "B_ASSET" ? "selected" : ""}>Cat B — Taxed/NRI Asset</option>
+          </select>
+        </td>
+        <td><input type="text" data-ci="${i}" data-cf="label" value="${r.label.replace(/"/g, "&quot;")}"></td>
+        <td><input type="number" min="0" step="1000" data-ci="${i}" data-cf="gross" value="${r.gross}"></td>
+        <td><input type="number" min="0" step="1000" data-ci="${i}" data-cf="reinvest" value="${r.reinvest}"></td>
+        <td class="num"><strong>${formatINR(r.net)}</strong></td>
+        <td><button class="btn btn-danger-ghost" type="button" data-cdel="${i}" title="Remove">✕</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" class="empty-state">No items added. Use the buttons below or load an official preset.</td></tr>`;
+
+    tbody.querySelectorAll("[data-ci]").forEach((el) => {
+      el.addEventListener("change", (e) => {
+        const idx = Number(e.target.dataset.ci);
+        const f = e.target.dataset.cf;
+        cliffItems[idx][f] = (f === "gross" || f === "reinvest") ? Number(e.target.value) : e.target.value;
+        renderCliffCalc();
+      });
+    });
+    tbody.querySelectorAll("[data-cdel]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        cliffItems.splice(Number(e.target.dataset.cdel), 1);
+        renderCliffCalc();
+      });
+    });
+  }
+
+  document.getElementById("add-cat-a-asset").addEventListener("click", () => { cliffItems.push({ cat: "A_ASSET", label: "Undisclosed asset", gross: 0, reinvest: 0 }); renderCliffCalc(); });
+  document.getElementById("add-cat-a-inc").addEventListener("click", () => { cliffItems.push({ cat: "A_INCOME", label: "Undisclosed foreign income", gross: 0, reinvest: 0 }); renderCliffCalc(); });
+  document.getElementById("add-cat-b-asset").addEventListener("click", () => { cliffItems.push({ cat: "B_ASSET", label: "Taxed/NRI asset (Schedule FA gap)", gross: 0, reinvest: 0 }); renderCliffCalc(); });
+  document.getElementById("preset-cliff-1").addEventListener("click", () => {
+    cliffItems = [
+      { cat: "A_ASSET", label: "Undisclosed foreign bank account (BA)", gross: 6000000, reinvest: 0 },
+      { cat: "A_INCOME", label: "Undisclosed foreign income (FI)", gross: 2000000, reinvest: 0 }
+    ];
+    renderCliffCalc();
+  });
+  document.getElementById("preset-cliff-2").addEventListener("click", () => {
+    cliffItems = [{ cat: "B_ASSET", label: "Plot of land bought while NRI (FA)", gross: 30000000, reinvest: 0 }];
+    renderCliffCalc();
+  });
+  document.getElementById("preset-cliff-3").addEventListener("click", () => {
+    cliffItems = [
+      { cat: "B_ASSET", label: "Foreign Mutual Fund (2020, taxed)", gross: 25000000, reinvest: 0 },
+      { cat: "B_ASSET", label: "NYSE Quoted Shares (2022, taxed)", gross: 40000000, reinvest: 0 }
+    ];
+    renderCliffCalc();
+  });
+  document.getElementById("preset-cliff-clear").addEventListener("click", () => { cliffItems = []; renderCliffCalc(); });
+  renderCliffCalc();
+
+  /* -------------------------------------------------------------
+     TAB 2C: RULE 7 PAYMENT & INTEREST CALCULATOR
+     ------------------------------------------------------------- */
+  function renderPaymentCalc() {
+    const res = computeRule7Payment(
+      document.getElementById("pay-order-date").value,
+      document.getElementById("pay-amount").value,
+      document.getElementById("pay-date").value
+    );
+    const out = document.getElementById("pay-output");
+    const tl = document.getElementById("pay-timeline");
+    if (!res) { out.innerHTML = ""; tl.innerHTML = ""; return; }
+
+    let statusText = "Interest-Free (0%)";
+    let statusCls = "highlight";
+    if (res.status === "interest-1") { statusText = "Delayed — 1% (Month 3)"; statusCls = ""; }
+    else if (res.status === "interest-2") { statusText = "Delayed — 2% (Month 4)"; statusCls = ""; }
+    else if (res.status === "void") { statusText = "SCHEME BENEFIT LOST"; statusCls = "warn"; }
+
+    out.innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">End of Form 2 Month</div><div class="kpi-value" style="font-size:1.05rem;">${fmtDate(res.orderEom)}</div><div class="kpi-sub">Order: ${fmtDate(res.orderDate)}</div></div>
+      <div class="kpi-card ${statusCls}"><div class="kpi-label">Status</div><div class="kpi-value" style="font-size:1rem;">${statusText}</div><div class="kpi-sub">Pay date: ${fmtDate(res.payDate)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Interest Payable</div><div class="kpi-value">${res.interest !== null ? formatINR(res.interest) : "N/A"}</div><div class="kpi-sub">${res.rate !== null ? (res.rate * 100) + "% of Form 2 amount" : "Past 4-month max"}</div></div>
+      <div class="kpi-card ${statusCls}"><div class="kpi-label">Total Payable</div><div class="kpi-value">${res.total !== null ? formatINR(res.total) : "Forfeited"}</div><div class="kpi-sub">${res.status === "void" ? "Hard cutoff exceeded" : "Pay via Challan ITNS 289"}</div></div>
+    `;
+
+    tl.innerHTML = `
+      <table>
+        <thead><tr><th>Window</th><th>Last Date</th><th>Interest Rate</th><th class="num">Total Payable (₹)</th></tr></thead>
+        <tbody>
+          <tr ${res.status === "interest-free" ? 'style="background:#f0fdfa;font-weight:700;"' : ""}><td>Within 2 months (Interest-Free)</td><td>${fmtDate(res.freeEnd)}</td><td>0%</td><td class="num">${formatINR(res.amount)}</td></tr>
+          <tr ${res.status === "interest-1" ? 'style="background:#fffbeb;font-weight:700;"' : ""}><td>Month 3 (or part thereof)</td><td>${fmtDate(res.mo3End)}</td><td>1%</td><td class="num">${formatINR(Math.round(res.amount * 1.01))}</td></tr>
+          <tr ${res.status === "interest-2" ? 'style="background:#fffbeb;font-weight:700;"' : ""}><td>Month 4 (or part thereof) — Hard Cutoff</td><td>${fmtDate(res.mo4End)}</td><td>2%</td><td class="num">${formatINR(Math.round(res.amount * 1.02))}</td></tr>
+          <tr ${res.status === "void" ? 'style="background:#fef2f2;font-weight:700;color:#991b1b;"' : ""}><td>Beyond 4 months</td><td>After ${fmtDate(res.mo4End)}</td><td>—</td><td class="num">Scheme benefit lost</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  ["pay-order-date", "pay-amount", "pay-date"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderPaymentCalc);
+    document.getElementById(id).addEventListener("change", renderPaymentCalc);
+  });
+  document.getElementById("preset-pay-illus").addEventListener("click", () => {
+    document.getElementById("pay-order-date").value = "2026-09-22";
+    document.getElementById("pay-amount").value = 4800000;
+    document.getElementById("pay-date").value = "2026-12-17";
+    renderPaymentCalc();
+  });
+  document.getElementById("preset-pay-dec").addEventListener("click", () => {
+    document.getElementById("pay-order-date").value = "2027-01-31";
+    document.getElementById("pay-amount").value = 100000;
+    document.getElementById("pay-date").value = "2027-03-25";
+    renderPaymentCalc();
+  });
+  renderPaymentCalc();
+
+  /* -------------------------------------------------------------
+     SEARCH HELPERS (HTML-safe multi-word matching + highlight)
+     ------------------------------------------------------------- */
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function tokenizeQuery(query) {
+    return String(query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  function matchesAllTokens(haystack, tokens) {
+    if (!tokens.length) return true;
+    const text = String(haystack || "").toLowerCase();
+    return tokens.every((t) => text.includes(t));
+  }
+
+  function highlightText(text, query) {
+    const raw = String(text == null ? "" : text);
+    const tokens = Array.from(new Set(tokenizeQuery(query))).sort((a, b) => b.length - a.length);
+    if (!tokens.length) return escapeHtml(raw);
+    const escapedRe = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const re = new RegExp("(" + escapedRe.join("|") + ")", "gi");
+    return raw.split(re).map((part, idx) =>
+      idx % 2 === 1 ? `<mark class="hl">${escapeHtml(part)}</mark>` : escapeHtml(part)
+    ).join("");
+  }
+
+  function filterRules(query) {
+    const tokens = tokenizeQuery(query);
+    return RULES_DATA.filter((r) =>
+      matchesAllTokens(r.num + " " + r.title + " " + r.mini + " " + r.statute + " " + r.plain + " " + r.highlights.join(" ") + " " + r.illus, tokens)
+    );
+  }
+
+  function filterQAs(query, ignoreCategory) {
+    const tokens = tokenizeQuery(query);
+    return QA_DATA.filter((item) => {
+      const catOk = ignoreCategory || selectedQaCat === "All" || item.cat === selectedQaCat;
+      const qOk = matchesAllTokens(item.cat + " " + item.q + " " + item.a + " " + item.trap + " " + item.cite, tokens);
+      return catOk && qOk;
+    });
+  }
+
+  /* -------------------------------------------------------------
+     TAB 3: RULES 1-9 KNOWLEDGE MAP
+     ------------------------------------------------------------- */
+  let selectedRuleId = "R3e";
+  function renderKMap(query) {
+    const filtered = filterRules(query);
+    const grid = document.getElementById("kmap-grid");
+    grid.innerHTML = filtered.map((r) => `
+      <button class="rule-node ${r.id === selectedRuleId ? "active" : ""}" type="button" data-rid="${r.id}">
+        <div class="rule-num">${highlightText(r.num, query)}</div>
+        <div class="rule-title">${highlightText(r.title, query)}</div>
+        <div class="rule-mini">${highlightText(r.mini, query)}</div>
+      </button>
+    `).join("") || `<div class="empty-state">No rules match "${escapeHtml(query)}".</div>`;
+
+    grid.querySelectorAll("[data-rid]").forEach((el) => {
+      el.addEventListener("click", () => {
+        selectedRuleId = el.dataset.rid;
+        renderKMap(document.getElementById("global-search-input").value);
+        if (window.innerWidth <= 940) {
+          document.getElementById("kmap-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+
+    const cur = filtered.find((r) => r.id === selectedRuleId) || filtered[0];
+    const drawer = document.getElementById("kmap-detail");
+    if (!cur) { drawer.innerHTML = ""; return 0; }
+    selectedRuleId = cur.id;
+    drawer.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+        <h3>${highlightText(cur.num + ": " + cur.title, query)}</h3>
+        <a class="badge ${cur.badgeClass}" href="https://www.incometaxindia.gov.in/foreign-assets-of-small-taxpayers-disclosure-scheme-rules-2026" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${cur.badge} ↗</a>
+      </div>
+      <div style="font-size:0.8rem;color:#475569;margin-bottom:8px;"><strong>Cross-reference:</strong> ${highlightText(cur.statute, query)}</div>
+      <div class="detail-section"><h4>Plain-English Meaning</h4><p>${highlightText(cur.plain, query)}</p></div>
+      <div class="detail-section"><h4>Verbatim Highlights &amp; Provisos</h4><ul>${cur.highlights.map((h) => `<li>${highlightText(h, query)}</li>`).join("")}</ul></div>
+      ${cur.formula ? `<div class="detail-section"><h4>Statutory Formula</h4><div class="formula-box">${escapeHtml(cur.formula).replace(/\n/g, "<br>")}</div></div>` : ""}
+      <div class="detail-section"><h4>Official Illustrations / Notes</h4><p>${highlightText(cur.illus, query)}</p></div>
+    `;
+    return filtered.length;
+  }
+
+  /* -------------------------------------------------------------
+     TAB 4: LAYMAN Q&A
+     ------------------------------------------------------------- */
+  let selectedQaCat = "All";
+  const qaCategories = ["All", ...Array.from(new Set(QA_DATA.map((x) => x.cat)))];
+  function renderQaCats() {
+    const el = document.getElementById("qa-cats");
+    el.innerHTML = qaCategories.map((c) => `
+      <button class="chip ${c === selectedQaCat ? "selected" : ""}" type="button" data-qcat="${c}">${c}</button>
+    `).join("");
+    el.querySelectorAll("[data-qcat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedQaCat = btn.dataset.qcat;
+        renderQaCats();
+        renderQA(document.getElementById("global-search-input").value);
+      });
+    });
+  }
+  function renderQA(query) {
+    const hasQuery = tokenizeQuery(query).length > 0;
+    const filtered = filterQAs(query, hasQuery);
+    const list = document.getElementById("qa-list");
+    list.innerHTML = filtered.map((item, idx) => `
+      <details class="qa-card" ${hasQuery || idx < 2 ? "open" : ""}>
+        <summary><span>${highlightText(item.q, query)}</span></summary>
+        <div class="qa-body">
+          <p style="margin:0;">${highlightText(item.a, query)}</p>
+          <div class="qa-trap"><strong>Watch-out:</strong> ${highlightText(item.trap, query)}</div>
+          <div class="qa-meta"><span class="badge badge-slate">${escapeHtml(item.cat)}</span><span>Source: ${highlightText(item.cite, query)}</span></div>
+        </div>
+      </details>
+    `).join("") || `<div class="empty-state">No Q&amp;As match "${escapeHtml(query)}"${hasQuery ? "" : ` in category "${escapeHtml(selectedQaCat)}"`}.</div>`;
+    return filtered.length;
+  }
+
+  /* -------------------------------------------------------------
+     TAB 5: CHECKLIST
+     ------------------------------------------------------------- */
+  const chkState = {};
+  function renderChecklist() {
+    let total = 0; let done = 0;
+    const html = CHECKLIST_DATA.map((grp) => `
+      <div class="phase-block">
+        <h3>${grp.phase}</h3>
+        ${grp.items.map((it) => {
+          total++; if (chkState[it.id]) done++;
+          return `
+            <label class="check-item ${chkState[it.id] ? "done" : ""}">
+              <input type="checkbox" data-chk="${it.id}" ${chkState[it.id] ? "checked" : ""}>
+              <div class="check-text"><strong>${it.t}</strong><span>${it.d}</span></div>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+    const cont = document.getElementById("chk-container");
+    cont.innerHTML = html;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("chk-label").textContent = `${done} of ${total} completed`;
+    document.getElementById("chk-pct").textContent = `${pct}%`;
+    document.getElementById("chk-bar").style.width = `${pct}%`;
+    cont.querySelectorAll("[data-chk]").forEach((cb) => {
+      cb.addEventListener("change", (e) => {
+        chkState[e.target.dataset.chk] = e.target.checked;
+        renderChecklist();
+      });
+    });
+  }
+  document.getElementById("chk-reset").addEventListener("click", () => {
+    Object.keys(chkState).forEach((k) => delete chkState[k]);
+    renderChecklist();
+  });
+
+  /* -------------------------------------------------------------
+     GLOBAL SEARCH (Instant overlay visible from ANY tab)
+     ------------------------------------------------------------- */
+  const searchInput = document.getElementById("global-search-input");
+  const searchCount = document.getElementById("search-count");
+  const searchPanel = document.getElementById("search-results-panel");
+
+  function renderGlobalSearch() {
+    const raw = searchInput.value;
+    const hasQuery = tokenizeQuery(raw).length > 0;
+    const kMatches = filterRules(raw);
+    const qMatches = filterQAs(raw, true);
+
+    renderKMap(raw);
+    renderQA(raw);
+
+    if (!hasQuery) {
+      searchCount.textContent = "";
+      searchPanel.classList.add("hidden");
+      searchPanel.innerHTML = "";
+      return;
+    }
+
+    searchCount.textContent = `${qMatches.length} Q / ${kMatches.length} R`;
+    searchPanel.classList.remove("hidden");
+
+    const rulesHtml = kMatches.length
+      ? `<div class="search-subhead">Matching Rules (${kMatches.length}) — click to open</div>
+         <div class="search-rules-row">
+           ${kMatches.map((r) => `
+             <button class="search-rule-chip" type="button" data-sr-rule="${r.id}">
+               <small>${highlightText(r.num, raw)}</small>
+               <span>${highlightText(r.title, raw)}</span>
+             </button>
+           `).join("")}
+         </div>`
+      : "";
+
+    const qaHtml = qMatches.length
+      ? `<div class="search-subhead">Matching Q&amp;As (${qMatches.length})</div>
+         ${qMatches.map((item) => `
+           <details class="qa-card" open>
+             <summary><span>${highlightText(item.q, raw)}</span></summary>
+             <div class="qa-body">
+               <p style="margin:0;">${highlightText(item.a, raw)}</p>
+               <div class="qa-trap"><strong>Watch-out:</strong> ${highlightText(item.trap, raw)}</div>
+               <div class="qa-meta"><span class="badge badge-slate">${escapeHtml(item.cat)}</span><span>Source: ${highlightText(item.cite, raw)}</span></div>
+             </div>
+           </details>
+         `).join("")}`
+      : "";
+
+    const emptyHtml = (!kMatches.length && !qMatches.length)
+      ? `<div class="empty-state">No rules or Q&amp;As match "<strong>${escapeHtml(raw.trim())}</strong>". Try shorter keywords like <code>bank</code>, <code>dormant</code>, <code>rsu</code>, <code>crypto</code>, <code>valuer</code>, or <code>dsc</code>.</div>`
+      : "";
+
+    searchPanel.innerHTML = `
+      <div class="search-panel-head">
+        <div class="search-panel-title">Found ${qMatches.length} Q&amp;A${qMatches.length === 1 ? "" : "s"} and ${kMatches.length} Rule${kMatches.length === 1 ? "" : "s"} for "${escapeHtml(raw.trim())}"</div>
+        <div class="search-panel-actions">
+          <button class="btn btn-sm" type="button" id="sr-jump-qa">Open in Q&amp;A Tab</button>
+          <button class="btn btn-sm" type="button" id="sr-jump-kmap">Open in Rules Map</button>
+          <button class="btn btn-primary btn-sm" type="button" id="sr-clear">Clear (Esc)</button>
+        </div>
+      </div>
+      ${rulesHtml}
+      ${qaHtml}
+      ${emptyHtml}
+    `;
+
+    searchPanel.querySelectorAll("[data-sr-rule]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRuleId = btn.dataset.srRule;
+        searchPanel.classList.add("hidden");
+        activateTab("kmap");
+        renderKMap(searchInput.value);
+        document.getElementById("kmap-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+    document.getElementById("sr-jump-qa").addEventListener("click", () => {
+      searchPanel.classList.add("hidden");
+      activateTab("qa");
+      renderQA(searchInput.value);
+    });
+    document.getElementById("sr-jump-kmap").addEventListener("click", () => {
+      searchPanel.classList.add("hidden");
+      activateTab("kmap");
+      renderKMap(searchInput.value);
+    });
+    document.getElementById("sr-clear").addEventListener("click", () => {
+      searchInput.value = "";
+      renderGlobalSearch();
+      searchInput.focus();
+    });
+  }
+
+  searchInput.addEventListener("input", renderGlobalSearch);
+  searchInput.addEventListener("search", renderGlobalSearch);
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      searchInput.value = "";
+      renderGlobalSearch();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      renderGlobalSearch();
+      if (!searchPanel.classList.contains("hidden")) {
+        searchPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  });
+
+  renderQaCats();
+  renderQA("");
+  renderKMap("");
+  renderChecklist();
+
+  /* Export pure functions for automated testing if loaded in Node */
+  if (typeof globalThis !== "undefined") {
+    globalThis.__FASTDS_ENGINE__ = {
+      computeBankLedger, computeCategoryEstimator, computeRule7Payment, formatINR,
+      escapeHtml, highlightText, filterRules, filterQAs
+    };
+  }
+})();
+</script>
+</body>
+</html>
