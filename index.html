@@ -44,6 +44,7 @@
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
     a { color: var(--blue); overflow-wrap: anywhere; }
     button, .chip, .radio-card, .check-item { touch-action: manipulation; }
@@ -56,10 +57,27 @@
       box-shadow: 0 2px 10px rgba(15, 45, 89, 0.18);
     }
     .header-inner { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
-    .header-top { display: block; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+    .brand { flex: 1 1 320px; }
     .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
     .brand p { margin: 4px 0 0; font-size: 0.9rem; color: #dbeafe; }
-    .header-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-share-top, .btn-print-top {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+    }
+    .btn-share-top {
+      background: #0d9488; color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      padding: 7px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .btn-share-top:hover { background: #14b8a6; transform: translateY(-1px); }
+    .btn-print-top {
+      background: rgba(255,255,255,0.14); color: #f8fafc; border: 1px solid rgba(255,255,255,0.32);
+      padding: 7px 13px;
+    }
+    .btn-print-top:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.48); }
+    .header-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
     .badges-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -69,11 +87,8 @@
     .pill-deadline.urgent { background: #fee2e2; color: #991b1b; }
     .pill-offline { background: rgba(255,255,255,0.16); color: #f8fafc; border: 1px solid rgba(255,255,255,0.25); }
     .pill-source { background: rgba(16, 185, 129, 0.2); color: #d1fae5; border: 1px solid rgba(167, 243, 208, 0.35); }
-    .pill-print {
-      background: rgba(255,255,255,0.92); color: var(--navy); border: 1px solid rgba(255,255,255,0.95);
-      cursor: pointer; font-family: inherit; transition: background 0.14s ease, transform 0.14s ease;
-    }
-    .pill-print:hover { background: #fff; transform: translateY(-1px); }
+    .pill-link { text-decoration: none; cursor: pointer; transition: background 0.14s ease, transform 0.14s ease; }
+    .pill-link:hover { background: rgba(16, 185, 129, 0.32); transform: translateY(-1px); }
 
     .global-search {
       display: flex; align-items: center; background: rgba(255,255,255,0.96);
@@ -127,8 +142,16 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
     }
+    .cta-strip {
+      margin-top: 22px; padding: 14px 20px; border: 1px solid var(--teal-bd);
+      background: var(--teal-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 0.86rem; color: #134e4a;
+    }
+    .cta-strip strong { color: var(--navy); }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .app-footer {
-      margin-top: 24px; padding: 18px 20px; border: 1px solid var(--border);
+      margin-top: 14px; padding: 18px 20px; border: 1px solid var(--border);
       background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
       font-size: 0.8rem; color: var(--ink-muted); line-height: 1.7;
     }
@@ -156,7 +179,7 @@
       .nav-tabs { gap: 16px; }
       .tab-btn { padding: 11px 0 9px; font-size: 0.83rem; }
       .container { margin: 14px auto 32px; }
-      .card, .app-footer { padding: 14px; }
+      .card, .cta-strip, .app-footer { padding: 14px; }
       .detail-drawer { padding: 14px; }
       .verdict-box { padding: 15px; }
       .kmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -164,7 +187,8 @@
       .rule-title { font-size: 0.84rem; }
       .rule-mini { font-size: 0.74rem; }
       .chip { padding: 7px 11px; }
-      .pill-print { padding: 5px 11px; }
+      .header-actions { width: 100%; }
+      .btn-share-top, .btn-print-top { padding: 7px 13px; }
     }
 
     /* Form Controls */
@@ -380,18 +404,27 @@
       <div class="brand">
         <h1>FAST-DS 2026 — Interactive Layman Explorer</h1>
         <p>Plain-English guide, eligibility checker &amp; Rule 3/4/5/7 calculators for India's Foreign Assets Disclosure Scheme.</p>
-        <div class="header-badges">
-          <div class="badges-left">
-            <span id="deadline-badge" class="pill pill-deadline">Loading deadline…</span>
-            <span class="pill pill-offline">100% Offline &amp; Private</span>
-            <span class="pill pill-source">Grounded in G.S.R. 732(E) (14 Aug 2026)</span>
-            <button class="pill pill-print no-print" type="button" onclick="window.print()">Print / Save PDF</button>
-          </div>
-          <div class="global-search no-print" title="Search Q&A and Rules 1–9">
-            <input id="global-search-input" type="search" placeholder="Search rules, crypto, RSUs, dormant…">
-            <span id="search-count" class="search-count"></span>
-          </div>
-        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button class="btn-print-top" type="button" onclick="window.print()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+        <button class="btn-share-top" type="button" data-share-trigger>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-share-label>Share</span>
+        </button>
+      </div>
+    </div>
+    <div class="header-badges">
+      <div class="badges-left">
+        <span id="deadline-badge" class="pill pill-deadline">Loading deadline…</span>
+        <span class="pill pill-offline">100% Offline &amp; Private</span>
+        <a class="pill pill-source pill-link" href="#official-sources">Official Sources &#8595;</a>
+      </div>
+      <div class="global-search no-print" title="Search Q&A and Rules 1–9">
+        <input id="global-search-input" type="search" placeholder="Search rules, crypto, RSUs, dormant…">
+        <span id="search-count" class="search-count"></span>
       </div>
     </div>
   </div>
@@ -676,7 +709,21 @@
     </div>
   </section>
 
-  <footer class="app-footer">
+  <section class="cta-strip no-print" aria-label="Share or star this guide">
+    <div>
+      <strong>Found this helpful?</strong>
+      <span> Star the repo on GitHub or share this link before 31 Dec 2026.</span>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-sm" href="https://github.com/csseeker/fastds-help" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">&#9733; Star on GitHub</a>
+      <button class="btn btn-teal btn-sm" type="button" id="share-btn" data-share-trigger>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span data-share-label>Share Link</span>
+      </button>
+    </div>
+  </section>
+
+  <footer id="official-sources" class="app-footer">
     <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Authoritative Official Sources</div>
     <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px;">
       <li><a href="https://www.incometaxindia.gov.in/foreign-assets-of-small-taxpayers-disclosure-scheme-rules-2026" target="_blank" rel="noopener noreferrer"><strong>FAST-DS Rules, 2026 — Notification No. G.S.R. 732(E) (14 Aug 2026)</strong></a> — Official Rules 1–9 PDFs &amp; illustrations</li>
@@ -686,7 +733,7 @@
       <li><a href="https://egazette.gov.in" target="_blank" rel="noopener noreferrer"><strong>Official Gazette of India</strong></a> — Authenticated Acts &amp; Notifications</li>
     </ul>
     <div style="margin-top:8px; color:var(--ink-soft);">
-      This page runs 100% client-side in your browser and makes zero background network calls or telemetry requests.
+      <strong>Last updated / verified as of 29 December 2026</strong> (based on G.S.R. 732(E) dated 14 Aug 2026 &amp; CBDT FAQs up to 20 Nov 2026). This page runs 100% client-side in your browser and makes zero background network calls or telemetry requests.
     </div>
   </footer>
 
@@ -1800,6 +1847,50 @@
         searchPanel.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+  });
+
+  document.querySelectorAll("[data-share-trigger]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const shareUrl = window.location.href.startsWith("http")
+        ? window.location.href
+        : "https://csseeker.github.io/fastds-help/";
+      const shareData = {
+        title: "FAST-DS 2026 — Interactive Layman Explorer",
+        text: "Plain-English guide & calculators for India's FAST-DS 2026 scheme (closes 31 Dec 2026):",
+        url: shareUrl
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      if (copied) {
+        const labelEl = btn.querySelector("[data-share-label]") || btn;
+        const prev = labelEl.textContent;
+        labelEl.textContent = btn.id === "share-btn" ? "Link Copied!" : "Copied!";
+        setTimeout(() => { labelEl.textContent = prev; }, 2000);
+      }
+    });
   });
 
   renderQaCats();
